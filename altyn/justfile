@@ -2,8 +2,12 @@
 export DATABASE_URL := env("DATABASE_URL", "postgres://postgres:postgres@localhost:5432/postgres")
 
 run:
-    cargo run
+    cargo run -p worker
+
+# HTTP API for the frontend on :8000 (API_ADDR to override); /api/assess needs DEEPSEEK_API_KEY.
+api:
+    cargo run -p api
 
 # Analyze pending news once via DeepSeek; needs DEEPSEEK_API_KEY.
 analyze:
-    cargo run -- analyze
+    cargo run -p worker -- analyze
