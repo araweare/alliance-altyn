@@ -362,9 +362,8 @@ name = "economist"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "chrono",
  "reqwest",
- "rss",
+ "rssnews",
  "sqlx",
  "tokio",
  "tracing",
@@ -894,6 +893,18 @@ dependencies = [
  "cfg-if",
  "futures-util",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "kaktus"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "reqwest",
+ "rssnews",
+ "sqlx",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -1445,6 +1456,17 @@ dependencies = [
  "atom_syndication",
  "derive_builder",
  "quick-xml",
+]
+
+[[package]]
+name = "rssnews"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "rss",
+ "sqlx",
+ "tracing",
 ]
 
 [[package]]
@@ -2549,6 +2571,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "economist",
+ "kaktus",
  "openmeteo",
  "reqwest",
  "sqlx",
