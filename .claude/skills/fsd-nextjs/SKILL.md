@@ -48,8 +48,8 @@ frontend/src/
 ## Данные: контракт, моки, бэкенд
 
 - **Контракт** — `shared/api/contract.ts`: все типы ответов бэкенда (`NewsEvent`, `ImpactIndexSnapshot`, `Recommendation`, `PipelineStatus`…), интерфейс `ApiClient` и `ENDPOINTS`. Это единственный файл, который нужен бэкенду. Сущности реэкспортируют отсюда свои типы.
-- **Моки** — `shared/api/mock/`: тот же `ApiClient`, даты считаются от «сейчас», формула индекса временная. В интерфейсе при моках показываем бейдж «Демо-данные» (`IS_DEMO_DATA`).
-- **Клиент** — `api` из `@/shared/api`: моки или HTTP по `NEXT_PUBLIC_API_MODE=mock|http`. Компоненты про режим не знают.
+- **Моки** — `shared/api/mock/`: тот же `ApiClient`, даты считаются от «сейчас». В интерфейсе при моках показываем бейдж «Демо-данные» (`detectApiSource`).
+- **Клиент** — `api` из `@/shared/api`: бэкенд, если `GET /api/health` ответил `OK`, иначе моки. Компоненты про источник не знают.
 - **Чтение** — query options в `entities/<slice>/api/` (`eventQueries.list(query)`, `indexQueries.snapshot(period)`), в компоненте `useQuery(...)`.
 - **Состояние UI**, общее для нескольких виджетов (период), — zustand-стор в `model/` фичи. Локальное — `useState`.
 
