@@ -22,10 +22,11 @@ async fn main() -> anyhow::Result<()> {
         .timeout(Duration::from_secs(30))
         .build()?;
 
-    // Workers loop forever; exit if either panics.
+    // Workers loop forever; exit if any panics.
     tokio::select! {
         res = tokio::spawn(openmeteo::run(pool.clone(), http.clone())) => res?,
-        res = tokio::spawn(economist::run(pool, http)) => res?,
+        res = tokio::spawn(economist::run(pool.clone(), http.clone())) => res?,
+        res = tokio::spawn(kaktus::run(pool, http)) => res?,
     }
     Ok(())
 }

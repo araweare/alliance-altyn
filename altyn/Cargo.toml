@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["economist", "openmeteo", "worker"]
+members = ["economist", "kaktus", "openmeteo", "rssnews", "worker"]
 
 [workspace.package]
 edition = "2024"
@@ -18,4 +18,6 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 economist = { path = "economist" }
+kaktus = { path = "kaktus" }
 openmeteo = { path = "openmeteo" }
+rssnews = { path = "rssnews" }
