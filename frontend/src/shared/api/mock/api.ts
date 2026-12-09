@@ -1,5 +1,11 @@
-import type { ApiClient, EventsQuery, Period } from '../contract';
-import { assessByRules } from './assess';
+import {
+  ENDPOINTS,
+  type ApiClient,
+  type AssessResult,
+  type EventsQuery,
+  type Period,
+} from '../contract';
+import { assessByRules } from '../rules/assess';
 import { mockResponse } from './delay';
 import { buildMockEvents } from './events';
 import { buildMockIndex } from './impact-index';
@@ -57,8 +63,20 @@ export function createMockApi(): ApiClient {
       return mockResponse(buildMockPipeline(Date.now()));
     },
 
-    assess(request) {
-      return mockResponse(assessByRules(request, Date.now()), 900);
+    // Оценка новости живая даже в демо: серверный маршрут сайта зовёт LLM.
+    // Если маршрут недоступен (например, сайт открыт как статика), оцениваем правилами в браузере.
+    async assess(request) {
+      try {
+        const response = await fetch(ENDPOINTS.assess, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(request),
+        });
+        if (response.ok) return (await response.json()) as AssessResult;
+      } catch {
+        // упали на сети — ниже правила
+      }
+      return mockResponse({ ...assessByRules(request, Date.now()), fallback: 'unavailable' }, 600);
     },
   };
 }

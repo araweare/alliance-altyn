@@ -1,17 +1,27 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import { CircleAlert } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 
 import { DEPARTMENTS_BY_ID } from '@/entities/department';
 import { EventDetails } from '@/entities/event';
-import { api, type AssessRequest } from '@/shared/api';
+import { api, type AssessFallback, type AssessRequest } from '@/shared/api';
 import { cn } from '@/shared/lib';
 import { Button, Skeleton } from '@/shared/ui';
 
 import { ASSESS_EXAMPLES } from '../config/examples';
 
 const EMPTY: AssessRequest = { title: '', text: '', source: '' };
+
+/** Почему оценили правила, а не LLM: говорим прямо, чтобы оценку не приняли за модельную */
+const FALLBACK_NOTICE: Record<AssessFallback, string> = {
+  quota:
+    'Бесплатные токены LLM пока закончились. Новость оценили правила по ключевым словам, лимит восстановится позже.',
+  unavailable: 'LLM сейчас не отвечает. Новость оценили правила по ключевым словам.',
+  'not-configured':
+    'LLM не подключена: не задан ключ Gemini. Новость оценили правила по ключевым словам.',
+};
 
 const FIELD =
   'w-full rounded-md bg-white/6 px-4 py-3 text-body text-white placeholder:text-gray-500 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-orange';
@@ -109,10 +119,21 @@ export function AssessNewsForm() {
         className="scroll-mt-32 rounded-lg bg-white/3 p-8"
       >
         {mutation.data ? (
-          <EventDetails
-            event={mutation.data}
-            departments={mutation.data.departments.map((id) => DEPARTMENTS_BY_ID[id].name)}
-          />
+          <div className="flex flex-col gap-6">
+            {mutation.data.fallback ? (
+              <p
+                role="status"
+                className="flex gap-3 rounded-md bg-yellow-soft px-4 py-3 text-body-sm text-ink"
+              >
+                <CircleAlert aria-hidden className="mt-0.5 size-4 flex-none text-orange" />
+                {FALLBACK_NOTICE[mutation.data.fallback]}
+              </p>
+            ) : null}
+            <EventDetails
+              event={mutation.data}
+              departments={mutation.data.departments.map((id) => DEPARTMENTS_BY_ID[id].name)}
+            />
+          </div>
         ) : mutation.isPending ? (
           <div className="flex flex-col gap-4">
             <Skeleton className="h-4 w-40" />
