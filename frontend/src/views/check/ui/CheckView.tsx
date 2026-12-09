@@ -1,5 +1,5 @@
-import { AssessNewsForm } from '@/features/assess-news';
+import { NewsAssay } from '@/widgets/news-assay';
 
 export function CheckView() {
-  return <AssessNewsForm />;
+  return <NewsAssay />;
 }

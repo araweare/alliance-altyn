@@ -66,7 +66,7 @@ export const NAVIGATION: NavItem[] = [
   {
     href: ROUTES.check,
     label: 'Проверить новость',
-    description: 'Вставьте текст новости и посмотрите, как система её оценит',
+    description: 'Ссылка или файл на входе, влияние на компанию на выходе',
     icon: FileSearch,
     filters: [],
   },

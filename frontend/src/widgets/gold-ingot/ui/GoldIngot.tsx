@@ -2,9 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import { useState, useSyncExternalStore } from 'react';
+import { useState } from 'react';
 
-import { cn } from '@/shared/lib';
+import { cn, useMediaQuery, useWebGL } from '@/shared/lib';
 
 import poster from './ingot-poster.webp';
 
@@ -13,36 +13,14 @@ const GoldIngotScene = dynamic(
   { ssr: false },
 );
 
-function hasWebGL() {
-  try {
-    const canvas = document.createElement('canvas');
-    return Boolean(canvas.getContext('webgl2') ?? canvas.getContext('webgl'));
-  } catch {
-    return false;
-  }
-}
-
-const noSubscribe = () => () => {};
-
-const TOUCH_QUERY = '(pointer: coarse)';
-function subscribeTouch(onChange: () => void) {
-  const query = window.matchMedia(TOUCH_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
 /**
  * Золотой слиток. Сразу показываем постер — заранее снятый кадр этой же сцены,
  * а 3D подгружается отдельным чанком и плавно проявляется поверх, когда нарисует первые кадры.
  * Без WebGL остаётся постер. На телефоне слиток не крутится пальцем, чтобы не мешать прокрутке.
  */
 export function GoldIngot({ className }: { className?: string }) {
-  const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => false);
-  const touch = useSyncExternalStore(
-    subscribeTouch,
-    () => window.matchMedia(TOUCH_QUERY).matches,
-    () => false,
-  );
+  const webgl = useWebGL();
+  const touch = useMediaQuery('(pointer: coarse)');
   const [ready, setReady] = useState(false);
 
   return (
