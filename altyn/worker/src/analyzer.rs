@@ -113,7 +113,8 @@ const PROMPT: &str = r#"Ты аналитик золотодобывающей �
 
 Правила:
 - score — общая значимость новости для компании, целое 0–10: 0 — не касается компании, 3 — фоновая информация, 6 — стоит учесть в работе, 10 — требует немедленной реакции руководства.
-- departments — только подразделения, которых новость касается; остальные не включай. Если не касается никого — пустой список.
+- departments — только подразделения, которых новость касается напрямую; остальные не включай. Косвенная или теоретическая связь («может косвенно влиять», «теоретически пригодится», общий фон по стране или отрасли) — не повод включать подразделение.
+- Если новость не касается компании (score 0), departments — пустой список.
 - id — строго из списка выше.
 - relevance — насколько новость касается подразделения, целое 1–10.
 - reason — одно короткое предложение на русском: чем новость важна этому подразделению."#;
@@ -290,7 +291,12 @@ async fn poll(
 
 /// Parses and validates the model's JSON so nothing out of range reaches the DB.
 pub fn parse_response(content: &str) -> anyhow::Result<Analysis> {
-    let analysis: Analysis = serde_json::from_str(content.trim()).context("parse model json")?;
+    let mut analysis: Analysis =
+        serde_json::from_str(content.trim()).context("parse model json")?;
+    // Irrelevant news must not leave relevance rows even if the model lists departments.
+    if analysis.score == 0 {
+        analysis.departments.clear();
+    }
     ensure!(
         analysis.score <= 10,
         "score {} out of range",
@@ -337,6 +343,12 @@ mod tests {
                 }],
             }
         );
+    }
+
+    #[test]
+    fn drops_departments_when_score_zero() {
+        let content = r#"{"score": 0, "departments": [{"id": "hr", "relevance": 2, "reason": "x"}]}"#;
+        assert!(parse_response(content).unwrap().departments.is_empty());
     }
 
     #[test]
