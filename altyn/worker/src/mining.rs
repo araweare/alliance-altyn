@@ -12,6 +12,8 @@ const API_URL: &str =
     "https://www.mining.com/wp-json/wp/v2/posts?per_page=50&_embed=author,wp:term";
 const SOURCE: &str = "mining.com";
 const INTERVAL: Duration = Duration::from_secs(30 * 60);
+// CloudFront returns 403 for the default altyn-worker UA.
+const USER_AGENT: &str = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 #[derive(Deserialize)]
 struct Post {
@@ -66,6 +68,7 @@ pub async fn run(pool: PgPool, http: reqwest::Client) {
 pub async fn poll(pool: &PgPool, http: &reqwest::Client) -> anyhow::Result<usize> {
     let body = http
         .get(API_URL)
+        .header(reqwest::header::USER_AGENT, USER_AGENT)
         .send()
         .await?
         .error_for_status()?
