@@ -1,6 +1,7 @@
 mod analyzer;
 mod economist;
 mod kaktus;
+mod mining;
 mod openmeteo;
 mod rssnews;
 
@@ -39,7 +40,8 @@ async fn main() -> anyhow::Result<()> {
     tokio::select! {
         res = tokio::spawn(openmeteo::run(pool.clone(), http.clone())) => res?,
         res = tokio::spawn(economist::run(pool.clone(), http.clone())) => res?,
-        res = tokio::spawn(kaktus::run(pool, http)) => res?,
+        res = tokio::spawn(kaktus::run(pool.clone(), http.clone())) => res?,
+        res = tokio::spawn(mining::run(pool, http)) => res?,
     }
     Ok(())
 }
