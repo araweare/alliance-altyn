@@ -3,8 +3,10 @@ import { extendTailwindMerge } from 'tailwind-merge';
 
 // Фирменные размеры шрифта из globals.css, иначе tailwind-merge спутает
 // `text-h1` (размер) с `text-orange` (цвет) и выкинет один из классов.
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<'text-label'>({
   extend: {
+    // Своя утилита из globals.css, иначе её «съест» цвет текста (`text-label text-orange`).
+    classGroups: { 'text-label': ['text-label'] },
     theme: {
       text: [
         'hero',
@@ -23,6 +25,7 @@ const twMerge = extendTailwindMerge({
         'number-1',
         'number-2',
         'number-3',
+        'index',
       ],
     },
   },

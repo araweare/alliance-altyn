@@ -33,7 +33,8 @@ NEXT_PUBLIC_API_URL=http://localhost:8000
 ## Стек
 
 - Next.js 16 (App Router), React 19, TypeScript
-- Feature-Sliced Design: `src/app`, `src/pages`, `src/widgets`, `src/features`, `src/entities`, `src/shared`; маршруты Next.js в `app/`
+- Feature-Sliced Design, адаптированный под Next.js: `src/app` (маршруты Next и провайдеры), `src/views` (экраны), `src/widgets`, `src/features`, `src/entities`, `src/shared`
+- Контракт с бэкендом: `src/shared/api/contract.ts` (типы ответов и эндпоинты), демо-данные в `src/shared/api/mock/`
 - Tailwind CSS v4 на токенах дизайн-системы «Альянс Алтын», шрифты Onest и Lato
 - three.js: `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`
 - Графики: visx; анимация: motion; данные: TanStack Query; состояние интерфейса: zustand; иконки: lucide-react

@@ -1,6 +1,6 @@
 /**
  * Фирменные цвета для мест, куда не доходит CSS: three.js, canvas, SVG-графики.
- * Должны совпадать с токенами в src/app/styles/globals.css. Новые цвета не добавлять.
+ * Должны совпадать с токенами в src/app/_styles/globals.css. Новые цвета не добавлять.
  */
 export const BRAND_COLORS = {
   yellow: '#FCB018',

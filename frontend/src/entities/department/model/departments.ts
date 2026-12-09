@@ -1,4 +1,14 @@
-import type { Department } from './types';
+import type { DepartmentId } from '@/shared/api';
+
+export interface Department {
+  id: DepartmentId;
+  /** Полное название по справочнику кейса */
+  name: string;
+  /** Короткое название для чипов и подписей */
+  short: string;
+  /** Чем занимается */
+  about: string;
+}
 
 /** Справочник подразделений: Приложение 1 кейса (docs/Кейс_Дата-аналитика.pdf). */
 export const DEPARTMENTS: readonly Department[] = [

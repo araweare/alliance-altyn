@@ -1,4 +1,4 @@
-import type { RiskCategory, Tone } from './types';
+import type { RiskCategory, Tone } from '@/shared/api';
 
 export interface RiskCategoryInfo {
   id: RiskCategory;
