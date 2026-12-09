@@ -1,4 +1,5 @@
 import type { Recommendation } from '../contract';
+import { DB_EVENTS } from './db-events';
 import { resolveMoment, type Moment } from './time';
 
 type Seed = Omit<Recommendation, 'createdAt' | 'validUntil'> & {
@@ -117,10 +118,35 @@ const SEEDS: Seed[] = [
   },
 ];
 
+/** Сколько действует совет модели с момента публикации новости; так же считает бэкенд. */
+const ADVICE_HOURS: Record<Recommendation['urgency'], number> = { now: 24, today: 48, week: 192 };
+
 export function buildMockRecommendations(now: number): Recommendation[] {
-  return SEEDS.map((seed) => ({
+  const demo = SEEDS.map((seed) => ({
     ...seed,
     createdAt: resolveMoment(seed.createdAt, now),
     validUntil: seed.validUntil ? resolveMoment(seed.validUntil, now) : undefined,
   }));
+  const fromDb = DB_EVENTS.flatMap(
+    ({ id, hoursAgo, advice, explanation, departments, confidence }) =>
+      advice
+        ? [
+            {
+              id: `rec-${id}`,
+              ...advice,
+              rationale: explanation,
+              departments,
+              eventIds: [id],
+              createdAt: resolveMoment({ hoursAgo }, now),
+              validUntil: resolveMoment(
+                { hoursAhead: ADVICE_HOURS[advice.urgency] - hoursAgo },
+                now,
+              ),
+              generatedBy: 'llm' as const,
+              confidence,
+            },
+          ]
+        : [],
+  );
+  return [...demo, ...fromDb];
 }

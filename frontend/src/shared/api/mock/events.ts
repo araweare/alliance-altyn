@@ -8,6 +8,7 @@ import type {
   RiskCategory,
   RiskLevel,
 } from '../contract';
+import { DB_EVENTS } from './db-events';
 import { resolveMoment, type Moment } from './time';
 
 /**
@@ -600,7 +601,21 @@ function toRisks(risks: Risks): Record<RiskCategory, RiskLevel> {
 }
 
 export function buildMockEvents(now: number): NewsEvent[] {
-  return SEEDS.map((seed) => ({
+  const fromDb = DB_EVENTS.map((event): NewsEvent => ({
+    id: event.id,
+    title: event.title,
+    text: event.text,
+    source: event.source,
+    publishedAt: resolveMoment({ hoursAgo: event.hoursAgo }, now),
+    scope: event.scope,
+    tone: event.tone,
+    risks: event.risks,
+    impact: event.impact,
+    explanation: event.explanation,
+    departments: event.departments,
+    assessment: { methods: ['llm'], confidence: event.confidence },
+  }));
+  const demo = SEEDS.map((seed): NewsEvent => ({
     id: seed.id,
     title: seed.title,
     text: seed.text,
@@ -615,4 +630,5 @@ export function buildMockEvents(now: number): NewsEvent[] {
     departments: seed.departments,
     assessment: { methods: seed.methods, confidence: seed.confidence },
   }));
+  return [...demo, ...fromDb];
 }
