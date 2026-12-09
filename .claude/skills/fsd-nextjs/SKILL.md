@@ -16,14 +16,17 @@ description: Правила Feature-Sliced Design, адаптированног�
 ```
 frontend/src/
   app/                  # роутинг Next + слой app
-    layout.tsx          # корневой layout: шрифты, globals.css, провайдеры
-    page.tsx            # маршрут «/»: одна строка, реэкспорт экрана из views
+    layout.tsx          # корневой layout: шрифты, globals.css, провайдеры, шаблон заголовка
+    (workspace)/        # группа маршрутов с общим каркасом (меню, шапка с фильтрами, карточка события)
+      layout.tsx        # <AppShell> + <EventDrawer>
+      page.tsx          # «/»: одна строка, реэкспорт экрана из views
+      events/page.tsx   # и так же advice, indicators, sources, check
     icon.svg
     _providers/         # QueryClient и прочие провайдеры
     _styles/            # globals.css (токены Tailwind), fonts.ts, файлы шрифтов
-  views/                # экраны целиком (в чистом FSD это pages): dashboard
-  widgets/              # самостоятельные блоки экрана: шапка, индекс, советы, конвейер, 3D-слиток
-  features/             # действия пользователя: выбор периода, фильтры, форма «новость на вход»
+  views/                # экраны целиком (в чистом FSD это pages): overview, events, advice, indicators, sources, check
+  widgets/              # самостоятельные блоки: каркас, индекс, график, советы, лента, конвейер, 3D-слиток
+  features/             # действия пользователя: период, подразделение, открыть событие, «новость на вход»
   entities/             # бизнес-сущности: event, impact-index, indicator, recommendation, pipeline, department
   shared/               # без бизнес-логики: api (контракт, моки, клиент), ui, lib, config
 ```

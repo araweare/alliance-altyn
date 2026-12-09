@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -30,3 +31,10 @@ export const useDepartmentStore = create<DepartmentState>()(
 
 export const useSelectedDepartment = () =>
   useDepartmentStore((state) => state.department ?? undefined);
+
+/** Подтягивает сохранённый выбор после гидрации. Вызывать один раз в каркасе страницы. */
+export function useRestoreDepartment() {
+  useEffect(() => {
+    void useDepartmentStore.persist.rehydrate();
+  }, []);
+}

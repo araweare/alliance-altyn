@@ -74,7 +74,7 @@ export function AdviceBoard() {
             </SectionTitle>
             <CrossGrid tone="dark" className="mt-(--gutter)" minHeight="20rem">
               {items.map((r) => (
-                <CrossCell key={r.id} span={2} interactive>
+                <CrossCell key={r.id} span={3} interactive>
                   <RecommendationCard
                     recommendation={r}
                     departments={r.departments.map((id) => DEPARTMENTS_BY_ID[id].short)}

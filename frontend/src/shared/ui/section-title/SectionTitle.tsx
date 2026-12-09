@@ -27,7 +27,7 @@ export function SectionTitle({
   const Tag = as ?? (variant === 'heading' ? 'h2' : 'div');
   const pad = onDark ? 'ink' : 'white';
   return (
-    <div className={cn('flex w-full items-center gap-(--gutter)', className)}>
+    <div className={cn('flex w-full flex-wrap items-center gap-x-(--gutter) gap-y-2', className)}>
       <Tag
         className={cn(
           'flex-none',

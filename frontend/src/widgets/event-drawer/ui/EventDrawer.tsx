@@ -75,7 +75,7 @@ function DrawerBody({ eventId, onClose }: { eventId: string; onClose: () => void
 
   return (
     <>
-      <div className="flex h-16 flex-none items-center justify-between border-b border-white/10 px-8">
+      <div className="flex h-16 flex-none items-center justify-between border-b border-white/10 px-5 sm:px-8">
         <span className="text-body-sm text-gray-500">Событие</span>
         <button
           ref={closeRef}
@@ -88,7 +88,7 @@ function DrawerBody({ eventId, onClose }: { eventId: string; onClose: () => void
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-8 py-8">
+      <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-8 sm:py-8">
         {event ? (
           <EventDetails
             event={event}

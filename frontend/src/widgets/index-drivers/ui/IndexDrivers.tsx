@@ -59,7 +59,10 @@ function Group({ title, items, max }: { title: string; items: IndexContribution[
                   {item.label}
                 </span>
                 {item.kind === 'indicator' ? (
-                  <Activity aria-label="Показатель" className="mt-0.5 size-3.5 flex-none text-gray-600" />
+                  <Activity
+                    aria-label="Показатель"
+                    className="mt-0.5 size-3.5 flex-none text-gray-600"
+                  />
                 ) : null}
               </span>
               <span className="ml-15 block h-1 rounded-pill bg-white/6">

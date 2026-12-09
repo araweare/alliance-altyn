@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 
 import { DEPARTMENTS_BY_ID } from '@/entities/department';
 import { EventDetails } from '@/entities/event';
@@ -19,7 +19,12 @@ const FIELD =
 /** Новость на вход — оценка на выход: тот же путь, что проходит каждая собранная новость. */
 export function AssessNewsForm() {
   const [form, setForm] = useState<AssessRequest>(EMPTY);
-  const mutation = useMutation({ mutationFn: (request: AssessRequest) => api.assess(request) });
+  const resultRef = useRef<HTMLElement>(null);
+  const mutation = useMutation({
+    mutationFn: (request: AssessRequest) => api.assess(request),
+    // На узком экране результат под формой: показываем его, а не оставляем за краем
+    onSuccess: () => resultRef.current?.scrollIntoView({ block: 'nearest' }),
+  });
 
   const set = (key: keyof AssessRequest) => (value: string) =>
     setForm((current) => ({ ...current, [key]: value }));
@@ -98,7 +103,11 @@ export function AssessNewsForm() {
         </div>
       </form>
 
-      <section aria-live="polite" className="rounded-lg bg-white/3 p-8">
+      <section
+        ref={resultRef}
+        aria-live="polite"
+        className="scroll-mt-32 rounded-lg bg-white/3 p-8"
+      >
         {mutation.data ? (
           <EventDetails
             event={mutation.data}

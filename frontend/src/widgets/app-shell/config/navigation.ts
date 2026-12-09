@@ -12,6 +12,9 @@ import { ROUTES } from '@/shared/config';
 
 export type NavCounter = 'critical-events' | 'urgent-advice';
 
+/** Какие общие фильтры влияют на раздел. Показываем только их, чтобы не было переключателей «вхолостую». */
+export type NavFilter = 'department' | 'period';
+
 export interface NavItem {
   href: string;
   label: string;
@@ -19,6 +22,7 @@ export interface NavItem {
   description: string;
   icon: LucideIcon;
   counter?: NavCounter;
+  filters: NavFilter[];
 }
 
 export const NAVIGATION: NavItem[] = [
@@ -27,6 +31,7 @@ export const NAVIGATION: NavItem[] = [
     label: 'Обзор',
     description: 'Обстановка, что делать сегодня и что на неё повлияло',
     icon: LayoutDashboard,
+    filters: ['department', 'period'],
   },
   {
     href: ROUTES.events,
@@ -34,6 +39,7 @@ export const NAVIGATION: NavItem[] = [
     description: 'Все оценённые новости: сначала самые сильные по влиянию',
     icon: Newspaper,
     counter: 'critical-events',
+    filters: ['department', 'period'],
   },
   {
     href: ROUTES.advice,
@@ -41,24 +47,28 @@ export const NAVIGATION: NavItem[] = [
     description: 'Что система предлагает сделать и на каких событиях это основано',
     icon: Lightbulb,
     counter: 'urgent-advice',
+    filters: ['department'],
   },
   {
     href: ROUTES.indicators,
     label: 'Показатели',
     description: 'Золото, курс, топливо, вода и погода на перевалах',
     icon: Activity,
+    filters: ['department'],
   },
   {
     href: ROUTES.sources,
     label: 'Источники',
     description: 'Откуда берутся данные и как система их оценивает',
     icon: Workflow,
+    filters: [],
   },
   {
     href: ROUTES.check,
     label: 'Проверить новость',
     description: 'Вставьте текст новости и посмотрите, как система её оценит',
     icon: FileSearch,
+    filters: [],
   },
 ];
 

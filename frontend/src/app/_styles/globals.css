@@ -124,7 +124,9 @@
     --cross-stroke: 1px;
     --gutter: 20px;
     --page-x: 20px;
-    --page-top: 32px;
+    --page-top: 24px;
+    /* Главная цифра на телефоне: «−1,8» помещается в ширину экрана */
+    --text-index: 112px;
   }
 }
 

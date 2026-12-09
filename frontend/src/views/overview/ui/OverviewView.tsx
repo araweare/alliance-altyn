@@ -18,7 +18,7 @@ export function OverviewView() {
         {/* Слиток справа, если ячейке хватает ширины, иначе под цифрой */}
         <div className="grid h-full gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
           <IndexHero />
-          <div className="relative min-h-80">
+          <div className="relative min-h-60 @xl:min-h-80">
             <div className="absolute inset-0">
               <GoldIngot />
             </div>

@@ -137,7 +137,7 @@ export function Select<T extends string>({
           role="listbox"
           aria-label={label}
           className={cn(
-            'absolute top-[calc(100%+8px)] z-50 max-h-80 min-w-full overflow-y-auto rounded-md border border-white/10 bg-graphite p-1.5 shadow-lg',
+            'absolute top-[calc(100%+8px)] z-50 max-h-80 w-max max-w-[calc(100vw-2*var(--page-x))] min-w-full overflow-y-auto overscroll-contain rounded-md border border-white/10 bg-graphite p-1.5 shadow-lg',
             align === 'right' ? 'right-0' : 'left-0',
           )}
         >
@@ -153,7 +153,7 @@ export function Select<T extends string>({
                 onPointerEnter={() => setActive(index)}
                 onClick={() => choose(index)}
                 className={cn(
-                  'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm whitespace-nowrap text-gray-300',
+                  'flex cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-body-sm text-gray-300',
                   index === active && 'bg-white/8 text-white',
                   selected && 'text-white',
                 )}

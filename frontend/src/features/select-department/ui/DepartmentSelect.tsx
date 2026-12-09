@@ -1,7 +1,6 @@
 'use client';
 
 import { Building2 } from 'lucide-react';
-import { useEffect } from 'react';
 
 import { DEPARTMENTS } from '@/entities/department';
 import type { DepartmentId } from '@/shared/api';
@@ -19,10 +18,6 @@ const OPTIONS: SelectOption<DepartmentId | typeof ALL>[] = [
 export function DepartmentSelect({ className }: { className?: string }) {
   const department = useDepartmentStore((state) => state.department);
   const setDepartment = useDepartmentStore((state) => state.setDepartment);
-
-  useEffect(() => {
-    void useDepartmentStore.persist.rehydrate();
-  }, []);
 
   return (
     <Select

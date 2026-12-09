@@ -119,6 +119,22 @@ function Studio() {
   );
 }
 
+/** Сообщает наружу, что сцена нарисовала первые кадры: можно убирать постер. */
+function ReadySignal({ onReady }: { onReady?: () => void }) {
+  const frames = useRef(0);
+  const done = useRef(false);
+  useFrame(() => {
+    if (done.current) return;
+    frames.current += 1;
+    // Первый кадр бывает без отражений: окружение дорисовывается во втором
+    if (frames.current >= 3) {
+      done.current = true;
+      onReady?.();
+    }
+  });
+  return null;
+}
+
 /** Камера отъезжает на узком блоке, чтобы слиток целиком помещался по ширине. */
 function FitCamera() {
   const camera = useThree((state) => state.camera);
@@ -133,7 +149,18 @@ function FitCamera() {
   return null;
 }
 
-export function GoldIngotScene() {
+interface GoldIngotSceneProps {
+  /** Вызывается, когда нарисованы первые кадры */
+  onReady?: () => void;
+  /** Можно ли крутить слиток мышью. На телефоне выключаем: палец должен прокручивать страницу */
+  interactive?: boolean;
+}
+
+/**
+ * Сцена слитка. Если меняете свет, камеру или материал, пересоберите постер
+ * `ui/ingot-poster.webp`: это кадр этой сцены, его видно до загрузки WebGL.
+ */
+export function GoldIngotScene({ onReady, interactive = true }: GoldIngotSceneProps) {
   const animate = useMemo(
     () =>
       typeof window === 'undefined' ||
@@ -147,9 +174,18 @@ export function GoldIngotScene() {
       camera={{ position: [0, 2.1, 4.4], fov: 32 }}
       gl={{ alpha: true, antialias: true }}
       frameloop={animate ? 'always' : 'demand'}
+      style={{ touchAction: interactive ? 'none' : 'pan-y' }}
     >
       <FitCamera />
-      <PresentationControls global snap polar={[-0.25, 0.35]} azimuth={[-0.9, 0.9]} speed={1.2}>
+      <ReadySignal onReady={onReady} />
+      <PresentationControls
+        enabled={interactive}
+        global
+        snap
+        polar={[-0.25, 0.35]}
+        azimuth={[-0.9, 0.9]}
+        speed={1.2}
+      >
         <Ingot animate={animate} />
       </PresentationControls>
       <ContactShadows

@@ -67,7 +67,7 @@ function Stage({
 }) {
   const stage = PIPELINE_STAGES[index]!;
   return (
-    <div className="relative flex h-full flex-col">
+    <div className="@container relative flex h-full flex-col">
       <span className="text-label text-orange">
         {String(index + 1).padStart(2, '0')} · {stage.label}
       </span>
@@ -87,8 +87,8 @@ function Stage({
 
 function BigNumber({ value, caption }: { value: number; caption: string }) {
   return (
-    <div className="flex items-baseline gap-3">
-      <span className="font-number text-number-1 text-white tabular-nums">
+    <div className="flex flex-col gap-2">
+      <span className="font-number text-number-1 leading-none text-white tabular-nums">
         {formatNumber(value)}
       </span>
       <span className="text-body-sm text-gray-400">{caption}</span>
@@ -104,7 +104,7 @@ function Collect({ status }: { status: PipelineStatus }) {
         value={status.collected}
         caption={`${plural(status.collected, ['материал', 'материала', 'материалов'])} за сутки из ${sources} ${plural(sources, ['источника', 'источников', 'источников'])}`}
       />
-      <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-2">
+      <ul className="mt-6 grid gap-x-6 gap-y-2 @xs:grid-cols-2">
         {status.sources.map((source) => (
           <li
             key={source.id}

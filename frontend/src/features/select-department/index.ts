@@ -1,2 +1,2 @@
-export { useSelectedDepartment } from './model/department-store';
+export { useRestoreDepartment, useSelectedDepartment } from './model/department-store';
 export { DepartmentSelect } from './ui/DepartmentSelect';

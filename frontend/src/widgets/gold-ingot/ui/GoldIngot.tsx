@@ -1,11 +1,16 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useSyncExternalStore } from 'react';
+import Image from 'next/image';
+import { useState, useSyncExternalStore } from 'react';
+
+import { cn } from '@/shared/lib';
+
+import poster from './ingot-poster.webp';
 
 const GoldIngotScene = dynamic(
   () => import('./GoldIngotScene').then((module) => module.GoldIngotScene),
-  { ssr: false, loading: () => <IngotPlaceholder /> },
+  { ssr: false },
 );
 
 function hasWebGL() {
@@ -17,23 +22,53 @@ function hasWebGL() {
   }
 }
 
-const subscribe = () => () => {};
+const noSubscribe = () => () => {};
 
-/**
- * Золотой слиток. WebGL-сцена грузится отдельным чанком и только в браузере;
- * без WebGL показываем плоскую версию, чтобы место не пустовало.
- */
-export function GoldIngot() {
-  const webgl = useSyncExternalStore(subscribe, hasWebGL, () => true);
-  return webgl ? <GoldIngotScene /> : <IngotPlaceholder />;
+const TOUCH_QUERY = '(pointer: coarse)';
+function subscribeTouch(onChange: () => void) {
+  const query = window.matchMedia(TOUCH_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
 }
 
-function IngotPlaceholder() {
+/**
+ * Золотой слиток. Сразу показываем постер — заранее снятый кадр этой же сцены,
+ * а 3D подгружается отдельным чанком и плавно проявляется поверх, когда нарисует первые кадры.
+ * Без WebGL остаётся постер. На телефоне слиток не крутится пальцем, чтобы не мешать прокрутке.
+ */
+export function GoldIngot({ className }: { className?: string }) {
+  const webgl = useSyncExternalStore(noSubscribe, hasWebGL, () => false);
+  const touch = useSyncExternalStore(
+    subscribeTouch,
+    () => window.matchMedia(TOUCH_QUERY).matches,
+    () => false,
+  );
+  const [ready, setReady] = useState(false);
+
   return (
-    <div className="flex size-full items-center justify-center">
-      <div className="flex h-24 w-56 items-center justify-center rounded-md bg-yellow text-h3 font-semibold tracking-[0.2em] text-yellow-press shadow-[inset_0_-10px_0_var(--color-yellow-press)]">
-        GOLD
-      </div>
+    <div className={cn('relative size-full', className)} aria-hidden>
+      <Image
+        src={poster}
+        alt=""
+        fill
+        sizes="(min-width: 1280px) 40vw, 100vw"
+        loading="eager"
+        fetchPriority="high"
+        className={cn(
+          'pointer-events-none object-contain transition-opacity duration-450 ease-standard select-none',
+          ready && 'opacity-0',
+        )}
+      />
+      {webgl ? (
+        <div
+          className={cn(
+            'absolute inset-0 opacity-0 transition-opacity duration-450 ease-standard',
+            ready && 'opacity-100',
+          )}
+        >
+          <GoldIngotScene onReady={() => setReady(true)} interactive={!touch} />
+        </div>
+      ) : null}
     </div>
   );
 }
