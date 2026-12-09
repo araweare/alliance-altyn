@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      # pg18 image keeps PGDATA under /var/lib/postgresql/18/docker; mount parent
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:

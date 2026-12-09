@@ -1,0 +1,18 @@
+[package]
+name = "api"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+analyzer = { path = "../analyzer" }
+anyhow.workspace = true
+axum = "0.8"
+chrono.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tokio = { workspace = true, features = ["net"] }
+tower-http = { version = "0.6", features = ["cors"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
