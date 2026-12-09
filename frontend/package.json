@@ -9,6 +9,7 @@
     "lint": "eslint",
     "lint:fsd": "steiger ./src",
     "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register.mjs --test \"tests/*.test.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run lint:fsd && npm run format:check"

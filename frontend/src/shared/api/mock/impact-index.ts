@@ -1,5 +1,4 @@
 import type {
-  EventScope,
   ExternalIndicator,
   ImpactIndexSnapshot,
   IndexContribution,
@@ -8,24 +7,63 @@ import type {
   IndexPoint,
   NewsEvent,
   Period,
+  RiskCategory,
 } from '../contract';
+import { indicatorContributionAt } from './indicators';
+import { groupStories } from './story';
 import { DAY, HOUR } from './time';
 
 /**
- * Временная формула индекса для моков (на бэкенде будет своя, контракт тот же).
+ * Формула индекса (бэкенд повторяет её, контракт тот же).
  *
- * Вклад события = оценка × вес масштаба × уверенность × затухание, делённые на (фон + сумма весов).
- * Фон держит индекс у нуля, когда событий мало; затухание экспоненциальное, полураспад полтора дня.
- * К сумме вкладов событий добавляются вклады внешних показателей. Сумма всех вкладов = значение индекса.
+ * 1. Сила события = влияние² / 5 × уверенность × вес категорий × затухание. Квадрат нужен, чтобы
+ *    одно «−5» весило больше россыпи «−1»: −1 → 0,2; −2 → 0,8; −3 → 1,8; −4 → 3,2; −5 → 5.
+ *    С порогами уровней это совпадает со шкалой кейса: −3 «требует внимания», −4 «нужна реакция».
+ * 2. Несколько новостей об одном событии считаются один раз, по самой сильной (story.ts).
+ * 3. Риски складываются по убыванию силы: первый целиком, второй с весом ½, третий ¼ и так далее.
+ *    Новый риск не может улучшить индекс, а сотня мелких новостей не может его обрушить.
+ * 4. Возможности складываются так же, но весят вдвое меньше: дорогое золото не компенсирует
+ *    закрытую дорогу, если металл нельзя вывезти.
+ * 5. Индекс = возможности − риски + показатели, в пределах −5…+5. Сумма вкладов = индекс.
+ *
+ * Масштаб события (рудник, страна, мир) отдельно не умножаем: он уже учтён в оценке влияния.
  */
-const HALF_LIFE = 1.5 * DAY;
-const BASELINE_WEIGHT = 1;
-const SCOPE_WEIGHT: Record<EventScope, number> = { local: 1.5, national: 1, global: 0.8 };
+const RANK_DISCOUNT = 0.5;
+const OPPORTUNITY_WEIGHT = 0.5;
 
-function weightAt(event: NewsEvent, at: number) {
+/**
+ * Вес категории — насколько она опасна для самой возможности работать; полураспад — сколько
+ * обычно живёт такое событие. У события берём среднее по его категориям с учётом их баллов.
+ */
+const CATEGORY: Record<RiskCategory, { weight: number; halfLife: number }> = {
+  // Лицензия и закон о недрах: худшее последствие — потеря права на добычу, действует месяцами
+  political: { weight: 1.2, halfLife: 14 * DAY },
+  // Конфликт с жителями может остановить рудник и быстро не гаснет
+  social: { weight: 1.1, halfLife: 7 * DAY },
+  // Дорога и электричество: без них работа встаёт сразу, но чинят за дни
+  technological: { weight: 1.1, halfLife: 4 * DAY },
+  // Погода и стихия: сильно, но коротко
+  natural: { weight: 1, halfLife: 2 * DAY },
+  // Бьёт по деньгам, а не по работе; цены к тому же входят в индекс ещё раз как показатели
+  economic: { weight: 0.9, halfLife: 5 * DAY },
+};
+
+const CATEGORIES = Object.keys(CATEGORY) as RiskCategory[];
+
+function profileOf(event: NewsEvent) {
+  const total = CATEGORIES.reduce((sum, c) => sum + event.risks[c], 0);
+  if (total === 0) return { weight: 1, halfLife: 3 * DAY };
+  const mean = (key: 'weight' | 'halfLife') =>
+    CATEGORIES.reduce((sum, c) => sum + event.risks[c] * CATEGORY[c][key], 0) / total;
+  return { weight: mean('weight'), halfLife: mean('halfLife') };
+}
+
+/** Сила события на момент времени, без знака */
+function strengthAt(event: NewsEvent, at: number) {
   const age = at - Date.parse(event.publishedAt);
   if (age < 0 || event.impact === 0) return 0;
-  return SCOPE_WEIGHT[event.scope] * event.assessment.confidence * 0.5 ** (age / HALF_LIFE);
+  const { weight, halfLife } = profileOf(event);
+  return (event.impact ** 2 / 5) * event.assessment.confidence * weight * 0.5 ** (age / halfLife);
 }
 
 function clamp(value: number) {
@@ -43,31 +81,41 @@ export function levelOf(value: number): IndexLevel {
   return 'reaction';
 }
 
-function eventContributions(events: NewsEvent[], at: number): IndexContribution[] {
-  const weights = events.map((event) => weightAt(event, at));
-  const total = BASELINE_WEIGHT + weights.reduce((sum, w) => sum + w, 0);
-  return events
-    .map((event, i) => ({
+/** Вклады одной стороны, рисков или возможностей: по убыванию силы, каждый следующий вдвое легче */
+function sideContributions(stories: NewsEvent[][], at: number, sign: 1 | -1): IndexContribution[] {
+  return stories
+    .flatMap((story) => {
+      const [strongest] = story
+        .filter((event) => Math.sign(event.impact) === sign)
+        .map((event) => ({ event, strength: strengthAt(event, at) }))
+        .sort((x, y) => y.strength - x.strength);
+      return strongest && strongest.strength > 0 ? [strongest] : [];
+    })
+    .sort((x, y) => y.strength - x.strength)
+    .map(({ event, strength }, rank) => ({
       kind: 'event' as const,
       refId: event.id,
       label: event.title,
-      delta: ((weights[i] ?? 0) * event.impact) / total,
-    }))
-    .filter((c) => c.delta !== 0);
+      delta: sign * strength * RANK_DISCOUNT ** rank * (sign > 0 ? OPPORTUNITY_WEIGHT : 1),
+    }));
 }
 
-function indicatorContributions(indicators: ExternalIndicator[]): IndexContribution[] {
-  return indicators.map((indicator) => ({
-    kind: 'indicator' as const,
-    refId: indicator.id,
-    label: indicator.name,
-    delta: indicator.contribution,
-  }));
-}
-
-function valueAt(events: NewsEvent[], indicatorsPart: number, at: number) {
-  const eventsPart = eventContributions(events, at).reduce((sum, c) => sum + c.delta, 0);
-  return clamp(eventsPart + indicatorsPart);
+/** Из чего сложился индекс в момент времени. Если сумма вышла за шкалу, вклады сжимаем поровну. */
+function contributionsAt(stories: NewsEvent[][], indicators: ExternalIndicator[], at: number) {
+  const all: IndexContribution[] = [
+    ...sideContributions(stories, at, -1),
+    ...sideContributions(stories, at, 1),
+    ...indicators.map((indicator) => ({
+      kind: 'indicator' as const,
+      refId: indicator.id,
+      label: indicator.name,
+      delta: indicatorContributionAt(indicator.id, indicator.history, at),
+    })),
+  ];
+  const sum = all.reduce((total, c) => total + c.delta, 0);
+  const value = clamp(sum);
+  const scale = sum === 0 ? 1 : value / sum;
+  return { value, contributions: all.map((c) => ({ ...c, delta: c.delta * scale })) };
 }
 
 const STEP: Record<Period, number> = { '7d': 3 * HOUR, '30d': 12 * HOUR };
@@ -85,30 +133,32 @@ export function buildMockIndex(
   const indicators = department
     ? allIndicators.filter((i) => i.departments.includes(department))
     : allIndicators;
-  const indicatorsPart = indicators.reduce((sum, i) => sum + i.contribution, 0);
+  const stories = groupStories(events);
+  const valueAt = (at: number) => contributionsAt(stories, indicators, at).value;
 
   const history: IndexPoint[] = [];
   for (let at = now - SPAN[period]; at < now; at += STEP[period]) {
     history.push({
       at: new Date(at).toISOString(),
-      value: round(valueAt(events, indicatorsPart, at)),
+      value: round(valueAt(at)),
     });
   }
 
-  const contributions = [...eventContributions(events, now), ...indicatorContributions(indicators)]
+  const current = contributionsAt(stories, indicators, now);
+  const contributions = current.contributions
     .map((c) => ({ ...c, delta: round(c.delta) }))
     .filter((c) => c.delta !== 0)
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
 
-  const value = round(valueAt(events, indicatorsPart, now));
+  const value = round(current.value);
   history.push({ at: new Date(now).toISOString(), value });
 
   return {
     at: new Date(now).toISOString(),
     value,
     level: levelOf(value),
-    change24h: round(value - valueAt(events, indicatorsPart, now - DAY)),
-    change7d: round(value - valueAt(events, indicatorsPart, now - 7 * DAY)),
+    change24h: round(value - valueAt(now - DAY)),
+    change7d: round(value - valueAt(now - 7 * DAY)),
     history,
     contributions,
   };

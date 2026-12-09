@@ -80,8 +80,15 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
 
       <section className="flex items-center gap-3 text-body-sm text-gray-400">
         <Cpu aria-hidden className="size-4 text-gray-500" />
-        Оценили: {event.assessment.methods.map((m) => METHOD_LABELS[m]).join(', ')}. Уверенность{' '}
-        {formatPercent(event.assessment.confidence)}
+        Оценили:{' '}
+        {event.assessment.methods
+          .map((m) =>
+            m === 'llm' && event.assessment.model
+              ? `${METHOD_LABELS[m]} (${event.assessment.model})`
+              : METHOD_LABELS[m],
+          )
+          .join(', ')}
+        . Уверенность {formatPercent(event.assessment.confidence)}
       </section>
 
       {footer}

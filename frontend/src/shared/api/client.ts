@@ -1,4 +1,4 @@
-import { API_URL } from '@/shared/config';
+import { API_URL, isBackendExpected } from '@/shared/config';
 
 import { ENDPOINTS, type ApiClient } from './contract';
 import { createHttpApi } from './http-api';
@@ -13,8 +13,10 @@ let source: Promise<ApiSource> | undefined;
 /**
  * Бэкенд или моки: один раз спрашиваем /api/health. Ответил OK — работаем с бэкендом,
  * не ответил или ответил ошибкой — на демо-данных до перезагрузки страницы.
+ * На опубликованном сайте без NEXT_PUBLIC_API_URL не спрашиваем вовсе.
  */
 export function detectApiSource(): Promise<ApiSource> {
+  if (!isBackendExpected()) return Promise.resolve('mock');
   source ??= fetch(`${API_URL}${ENDPOINTS.health}`, {
     signal: AbortSignal.timeout(HEALTH_TIMEOUT_MS),
   })

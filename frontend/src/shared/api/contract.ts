@@ -50,6 +50,8 @@ export interface Assessment {
   methods: AssessmentMethod[];
   /** 0 … 1 */
   confidence: number;
+  /** Какая LLM оценила, если оценивала: например, gemini-flash-latest */
+  model?: string;
 }
 
 export interface EventSource {
@@ -212,6 +214,14 @@ export interface AssessRequest {
   publishedAt?: string;
 }
 
+/** Почему новость оценила не LLM: закончился бесплатный лимит, модель не ответила, ключ не задан */
+export type AssessFallback = 'quota' | 'unavailable' | 'not-configured';
+
+/** Ответ на «новость на вход»: оценённое событие и, если LLM не сработала, причина */
+export interface AssessResult extends NewsEvent {
+  fallback?: AssessFallback;
+}
+
 export interface ApiClient {
   getIndex(query: IndexQuery): Promise<ImpactIndexSnapshot>;
   getEvents(query: EventsQuery): Promise<NewsEvent[]>;
@@ -219,7 +229,7 @@ export interface ApiClient {
   getIndicators(): Promise<ExternalIndicator[]>;
   getRecommendations(query?: RecommendationsQuery): Promise<Recommendation[]>;
   getPipelineStatus(): Promise<PipelineStatus>;
-  assess(request: AssessRequest): Promise<NewsEvent>;
+  assess(request: AssessRequest): Promise<AssessResult>;
 }
 
 /** HTTP-эндпоинты бэкенда */
@@ -238,6 +248,6 @@ export const ENDPOINTS = {
   recommendations: '/api/recommendations',
   /** GET → PipelineStatus */
   pipeline: '/api/pipeline/status',
-  /** POST AssessRequest → NewsEvent */
+  /** POST AssessRequest → AssessResult */
   assess: '/api/assess',
 } as const;
