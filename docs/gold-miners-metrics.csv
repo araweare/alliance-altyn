@@ -1,0 +1,126 @@
+company,country,period,metric,value,unit,status,source_url,note
+Кумтор Голд Компани,KG,2025,total_material_mined,182773,kt,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,горная масса
+Кумтор Голд Компани,KG,2024,total_material_mined,189089,kt,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,горная масса
+Кумтор Голд Компани,KG,2025,ore_mined,5807,kt,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,товарная руда
+Кумтор Голд Компани,KG,2024,ore_mined,7286,kt,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,товарная руда
+Кумтор Голд Компани,KG,2025,grade_mined,2.39,g/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,grade_mined,2.27,g/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,ore_processed,6453,kt,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,ore_processed,6383,kt,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,head_grade_mill,2.46,g/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,содержание в руде на фабрике
+Кумтор Голд Компани,KG,2024,head_grade_mill,2.68,g/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,содержание в руде на фабрике
+Кумтор Голд Компани,KG,2025,recovery,76.00,%,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,recovery,73.25,%,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,mining_cost_per_tonne,1.27,USD/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,mining_cost_per_tonne,1.26,USD/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,processing_cost_per_tonne,16.23,USD/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,processing_cost_per_tonne,16.82,USD/t,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,gold_production,12081,kg,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,388418 унц
+Кумтор Голд Компани,KG,2024,gold_production,12552,kg,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,403558 унц
+Кумтор Голд Компани,KG,2025,gold_sold,12025,kg,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,386616 унц
+Кумтор Голд Компани,KG,2024,gold_sold,12506,kg,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,402092 унц
+Кумтор Голд Компани,KG,2025,avg_sales_price,3711,USD/oz,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,avg_sales_price,2460,USD/oz,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,revenue,1434.6,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,revenue,989.1,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,cost_of_sales,440.5,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,cost_of_sales,411.1,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,net_profit,706.1,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,net_profit,397.4,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2025,unit_cost_all_in_company_def,1884,USD/oz,company_doc,https://www.kumtor.kg/en/2026-zhyldyn-13-martyndagy-maalymattyk-bildir%D2%AF%D2%AF/,«включая все расходы и налоги и прочие платежи»; не AISC по методике WGC
+Кумтор Голд Компани,KG,2025,taxes_paid,246.507,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,21.5 млрд сомов
+Кумтор Голд Компани,KG,2025,gross_income_tax_13pct,162.785,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кумтор Голд Компани,KG,2024,taxes_paid,184.8,USD mn,media,https://economist.kg/ekonomika/2025/04/25/chistaia-pribyl-kumtor-gold-kompani-v-2024-ghodu-prievysila-397-mln/,16.1 млрд сомов; слова руководства
+Кумтор Голд Компани,KG,2025,dividends_declared,300,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,объявлены за 2025
+Кумтор Голд Компани,KG,2024,dividends_paid,150,USD mn,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,выплачены за 2024
+Кумтор Голд Компани,KG,2025,underground_development,1902,m,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,пройдено подземных выработок; 2024: 460 м
+Кумтор Голд Компани,KG,1997-05..2024,gold_production_cumulative,15.4,Moz,company_doc,https://www.kumtor.kg/wp-content/uploads/2026/06/proizvodstvennye-rezultaty-za-2025-god.docx-dlya-pressy-13.05.26-g_en.docx,
+Кыргызалтын,KG,2025,total_income,20.7,KGS bn,media,https://economist.kg/ekonomika/2026/04/14/kyrgyzaltyn-napravit-18-7-mlrd-somov-dividendov-v-biudzhet-kyrgyzstana/,годовой отчёт на kse.kg был недоступен при проверке
+Кыргызалтын,KG,2025,net_profit,18.7,KGS bn,media,https://economist.kg/ekonomika/2026/04/14/kyrgyzaltyn-napravit-18-7-mlrd-somov-dividendov-v-biudzhet-kyrgyzstana/,+9% к 2024
+Кыргызалтын,KG,2025,dividends_to_budget,18.7,KGS bn,media,https://economist.kg/ekonomika/2026/04/14/kyrgyzaltyn-napravit-18-7-mlrd-somov-dividendov-v-biudzhet-kyrgyzstana/,решение собрания: 100% чистой прибыли
+Кыргызалтын,KG,2024,total_income,18.6,KGS bn,company_doc,https://ru.kyrgyzaltyn.kg/news/view/60,
+Кыргызалтын,KG,2024,net_profit,17.2,KGS bn,company_doc,https://ru.kyrgyzaltyn.kg/news/view/60,+36% к 2023
+Кыргызалтын,KG,2024,dividends_to_budget,12.9,KGS bn,media,https://economist.kg/ekonomika/2025/04/18/kyrghyzaltyn-napravit-12-9-mlrd-somov-dividiendov-za-2024-ghod-v-biudzhiet-kr/,75% прибыли (доля подтверждена релизом компании)
+Кыргызалтын,KG,2022-01..2026-06,dividends_from_kumtor,741.3,USD mn,media,https://economist.kg/ekonomika/2026/07/21/kyrgyzaltyn-poluchil-dividendy-ot-kumtora/,
+Кыргызалтын,KG,2026,advance_dividends,17.49,KGS bn,media,https://economist.kg/ekonomika/2026/06/06/kyrgyzaltyn-advance-dividends-17bn/,собрание 26 мая 2026
+Альянс Алтын,KG,2022,gold_production,4150,kg,media,https://economist.kg/novosti/2023/01/12/kompaniya-alyans-altyn-v-2022-godu-prevysila-plan-dobyla-4150-kilogrammov-zolota/,план 4000 кг; +30% к 2021
+Альянс Алтын,KG,2022,recovery,90.2,%,media,https://economist.kg/novosti/2023/01/12/kompaniya-alyans-altyn-v-2022-godu-prevysila-plan-dobyla-4150-kilogrammov-zolota/,техническое извлечение
+Альянс Алтын,KG,2021,recovery,89.3,%,media,https://economist.kg/novosti/2023/01/12/kompaniya-alyans-altyn-v-2022-godu-prevysila-plan-dobyla-4150-kilogrammov-zolota/,техническое извлечение
+Альянс Алтын,KG,2023,gold_production,4400,kg,media,https://economist.kg/novosti-kompanii/2024/11/19/alians-altyn-ustanovil-riekord-po-naloghovym-vyplatam-v-ghosbiudzhiet/,в источнике «4.4 тонны»; план был 4300-4400 кг
+Альянс Алтын,KG,2024,ore_processed,1.33,Mt,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,
+Альянс Алтын,KG,2024,gold_production,4500,kg,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,в источнике «4.5 тонны»
+Альянс Алтын,KG,2024,recovered_gold_per_tonne,3.4,g/t,derived,,расчёт: 4.5 т / 1.33 млн т
+Альянс Алтын,KG,2021..2024,ore_processed_cumulative,4.67,Mt,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,
+Альянс Алтын,KG,2021..2024,gold_production_cumulative,16000,kg,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,«свыше 16 тонн»
+Альянс Алтын,KG,2021-04..2025-05,dore_production_cumulative,17600,kg,media,https://economist.kg/novosti-kompanii/2025/05/22/glava-kabmina-oznakomilsia-s-rabotoi-kompanii-alians-altyn-na-dzhieruie/,сплав Доре; продано более 17.3 т
+Альянс Алтын,KG,2021-04..2025-05,ore_mined_cumulative,6.9,Mt,media,https://economist.kg/novosti-kompanii/2025/05/22/glava-kabmina-oznakomilsia-s-rabotoi-kompanii-alians-altyn-na-dzhieruie/,
+Альянс Алтын,KG,2025,design_capacity_gold,5000,kg/year,media,https://economist.kg/novosti-kompanii/2025/05/22/glava-kabmina-oznakomilsia-s-rabotoi-kompanii-alians-altyn-na-dzhieruie/,«до 5 тонн золота в год»
+Альянс Алтын,KG,2025,design_capacity_ore,1.3,Mt/year,media,https://economist.kg/ekonomika/2025/06/02/alians-altyn-pieriechislila-v-biudzhiet-kr-28-4-mlrd-somov-kompanii-ispolnilos-10-liet/,
+Альянс Алтын,KG,2024,taxes_paid,9.3,KGS bn,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,
+Альянс Алтын,KG,2024,gold_sales_taxes,7.5,KGS bn,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,
+Альянс Алтын,KG,2025-01..2025-11,taxes_paid,13.0907,KGS bn,media,https://en.kabar.kg/news/jerui-mine-contributes-373-billion-soms-to-kyrgyz-budget/,
+Альянс Алтын,KG,2015..2025-11,taxes_paid_cumulative,37.3529,KGS bn,media,https://en.kabar.kg/news/jerui-mine-contributes-373-billion-soms-to-kyrgyz-budget/,
+Альянс Алтын,KG,2026-01..2026-05,taxes_paid,11.4,KGS bn,media,https://kaktus.media/doc/548676_alians_altyn:_itogi_raboty_za_piat_mesiacev_2026_goda.html,
+Альянс Алтын,KG,2026-01..2026-05,gold_sales_taxes,7.08,KGS bn,media,https://kaktus.media/doc/548676_alians_altyn:_itogi_raboty_za_piat_mesiacev_2026_goda.html,
+Альянс Алтын,KG,2015..2026-05,taxes_paid_cumulative,51.33,KGS bn,media,https://kaktus.media/doc/548676_alians_altyn:_itogi_raboty_za_piat_mesiacev_2026_goda.html,
+Альянс Алтын,KG,2026-01..2026-05,local_infrastructure_2pct,510.26,KGS mn,media,https://kaktus.media/doc/548676_alians_altyn:_itogi_raboty_za_piat_mesiacev_2026_goda.html,отчисления 2% от выручки
+Альянс Алтын,KG,2024-12,headcount,797,people,media,https://economist.kg/novosti-kompanii/2025/02/04/alians-altyn-v-2024-ghodu-9-3-mlrd-somov-naloghov-i-ustoichivyi-vklad-v-ekonomiku-kyrghyzstana/,568 из Таласской области
+Альянс Алтын,KG,2025-05,headcount_incl_contractors,1500,people,media,https://economist.kg/novosti-kompanii/2025/05/22/glava-kabmina-oznakomilsia-s-rabotoi-kompanii-alians-altyn-na-dzhieruie/,«около 1.5 тысячи человек»
+Альянс Алтын,KG,2026-05,headcount,911,people,media,https://kaktus.media/doc/548676_alians_altyn:_itogi_raboty_za_piat_mesiacev_2026_goda.html,631 из Таласской области
+Chaarat Gold Holdings,KG,2022-05,ore_reserves,23.1,Mt,search,https://www.lse.co.uk/rns/CGH/tulkubash-reserve-and-resource-update-izxcgbky2hz8fro.html,Тулкубаш; при цене $1600/унц; страница закрыта для чтения (403)
+Chaarat Gold Holdings,KG,2022-05,reserve_grade,0.87,g/t,search,https://www.lse.co.uk/rns/CGH/tulkubash-reserve-and-resource-update-izxcgbky2hz8fro.html,
+Chaarat Gold Holdings,KG,2022-05,contained_gold_reserves,647,koz,search,https://www.lse.co.uk/rns/CGH/tulkubash-reserve-and-resource-update-izxcgbky2hz8fro.html,
+Chaarat Gold Holdings,KG,plan,planned_production,95,koz/year,search,https://www.lse.co.uk/rns/CGH/full-year-results-for-year-ended-31-december-2023-kqtydilausezv04.html,проект ждёт финансирования
+ЗАО «Кумтор Голд Компани»,KG,2018,payments_to_budget_eiti,9716543,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,отчёт ИПДО 2018-2020; данные госорганов без сверки с компаниями
+ЗАО «Кумтор Голд Компани»,KG,2019,payments_to_budget_eiti,14698269,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ЗАО «Кумтор Голд Компани»,KG,2020,payments_to_budget_eiti,14882587,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Алтынкен»,KG,2018,payments_to_budget_eiti,1530322,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Талдыбулак Левобережный
+ООО «Алтынкен»,KG,2019,payments_to_budget_eiti,1814872,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Алтынкен»,KG,2020,payments_to_budget_eiti,3674604,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «КАЗ Минералс Бозымчак»,KG,2018,payments_to_budget_eiti,950393,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Бозымчак
+ООО «КАЗ Минералс Бозымчак»,KG,2019,payments_to_budget_eiti,1113719,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «КАЗ Минералс Бозымчак»,KG,2020,payments_to_budget_eiti,1608739,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Вертекс Голд Компани»,KG,2018,payments_to_budget_eiti,217025,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Жамгыр
+ООО «Вертекс Голд Компани»,KG,2019,payments_to_budget_eiti,293216,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Вертекс Голд Компани»,KG,2020,payments_to_budget_eiti,931248,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ОАО «Кыргызалтын»,KG,2018,payments_to_budget_eiti,840841,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Макмал; Тогуз-Торо
+ОАО «Кыргызалтын»,KG,2019,payments_to_budget_eiti,233958,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ОАО «Кыргызалтын»,KG,2020,payments_to_budget_eiti,613934,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Фул Голд Майнинг»,KG,2018,payments_to_budget_eiti,160870,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Иштамберды
+ООО «Фул Голд Майнинг»,KG,2019,payments_to_budget_eiti,203616,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Фул Голд Майнинг»,KG,2020,payments_to_budget_eiti,425049,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Альянс Алтын»,KG,2018,payments_to_budget_eiti,69040,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Джеруй
+ООО «Альянс Алтын»,KG,2019,payments_to_budget_eiti,106661,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «Альянс Алтын»,KG,2020,payments_to_budget_eiti,217492,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ЗАО «Кичи Чаарат»,KG,2018,payments_to_budget_eiti,203820,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Чаарат
+ЗАО «Кичи Чаарат»,KG,2019,payments_to_budget_eiti,164010,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ЗАО «Кичи Чаарат»,KG,2020,payments_to_budget_eiti,150051,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «ГИК «Кайди»,KG,2018,payments_to_budget_eiti,167811,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,Алтын-Казык
+ООО «ГИК «Кайди»,KG,2019,payments_to_budget_eiti,185755,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+ООО «ГИК «Кайди»,KG,2020,payments_to_budget_eiti,69253,KGS thousand,company_doc,https://eiti.org/sites/default/files/2023-02/Kyrgyz%20Republic%202018-2021%20EITI%20Report%20%28RU%29.pdf,
+Минфин КР (все золотодобытчики),KG,2023,gold_miners_income_tax,10.6,KGS bn,media,https://economist.kg/ekonomika/2024/01/29/dannyie-minfina-nie-soshlis-s-otchietom-minprirody-po-nalogham-zolotodobyvaiushchikh-kompanii/,из них Кумтор 10.2 млрд; данные Минприроды не совпадают
+Newmont,US,2025,gold_production,5890,koz,company_doc,https://s24.q4cdn.com/382246808/files/doc_earnings/2025/q4/earnings-result/Newmont-Q4-2025-Earnings-Release_Final.pdf,доля компании; 2024: 6850
+Newmont,US,2025,aisc,1358,USD/oz,company_doc,https://s24.q4cdn.com/382246808/files/doc_earnings/2025/q4/earnings-result/Newmont-Q4-2025-Earnings-Release_Final.pdf,by-product; co-product 1609
+Newmont,US,2026 guidance,gold_production,5300,koz,company_doc,https://s24.q4cdn.com/382246808/files/doc_earnings/2025/q4/earnings-result/Newmont-Q4-2025-Earnings-Release_Final.pdf,
+Newmont,US,2026 guidance,aisc,1680,USD/oz,company_doc,https://s24.q4cdn.com/382246808/files/doc_earnings/2025/q4/earnings-result/Newmont-Q4-2025-Earnings-Release_Final.pdf,by-product
+Agnico Eagle,CA,2025,gold_production,3447.367,koz,company_doc,https://www.sec.gov/Archives/edgar/data/2809/000110465926014451/aem-20251231xex99d3.htm,payable production
+Agnico Eagle,CA,2025,aisc,1339,USD/oz,company_doc,https://www.sec.gov/Archives/edgar/data/2809/000110465926014451/aem-20251231xex99d3.htm,by-product; co-product 1395
+Agnico Eagle,CA,2026 guidance,aisc,1400-1550,USD/oz,search,https://www.sec.gov/Archives/edgar/data/2809/000110465926014451/aem-20251231xex99d3.htm,дословно не прочитано
+Barrick,CA,2025,gold_production,3255,koz,company_doc,https://www.barrick.com/English/news/news-details/2026/q4-2025-results/default.aspx,2024: 3911 (-17%)
+Barrick,CA,2025,aisc,1637,USD/oz,company_doc,https://www.barrick.com/English/news/news-details/2026/q4-2025-results/default.aspx,total cash cost 1199
+Barrick,CA,2026 guidance,aisc,1760-1950,USD/oz,company_doc,https://www.barrick.com/English/news/news-details/2026/q4-2025-results/default.aspx,при цене золота $4500/унц
+НГМК (Навои),UZ,2025,gold_production,3150,koz,company_doc,https://www.ngmk.uz/wp-content/uploads/2026/03/NMMC-FY-2025-IFRS-ENG.pdf,2024: 3090
+НГМК (Навои),UZ,2025,aisc,1358,USD/oz,company_doc,https://www.ngmk.uz/wp-content/uploads/2026/03/NMMC-FY-2025-IFRS-ENG.pdf,2024: 979; TCC 1092
+НГМК (Навои),UZ,2025,revenue,10827,USD mn,company_doc,https://www.ngmk.uz/wp-content/uploads/2026/03/NMMC-FY-2025-IFRS-ENG.pdf,
+НГМК (Навои),UZ,2025,adjusted_ebitda,6951,USD mn,company_doc,https://www.ngmk.uz/wp-content/uploads/2026/03/NMMC-FY-2025-IFRS-ENG.pdf,
+AngloGold Ashanti,ZA,2025,gold_production,3100,koz,company_doc_copy,https://egyptoil-gas.com/wp-content/uploads/2026/02/1771573999-Q4FullYear2025-EarningsReleaseReport.pdf,2024: 2700; копия релиза компании на стороннем сайте
+AngloGold Ashanti,ZA,2025,aisc,1709,USD/oz,company_doc_copy,https://egyptoil-gas.com/wp-content/uploads/2026/02/1771573999-Q4FullYear2025-EarningsReleaseReport.pdf,2024: 1611
+AngloGold Ashanti,ZA,2026 guidance,gold_production,2800-3170,koz,company_doc_copy,https://egyptoil-gas.com/wp-content/uploads/2026/02/1771573999-Q4FullYear2025-EarningsReleaseReport.pdf,
+AngloGold Ashanti,ZA,2026 guidance,aisc,1780-1990,USD/oz,company_doc_copy,https://egyptoil-gas.com/wp-content/uploads/2026/02/1771573999-Q4FullYear2025-EarningsReleaseReport.pdf,
+Gold Fields,ZA,2025,gold_production,2438,koz,company_doc,https://www.sec.gov/Archives/edgar/data/1172724/000162828026010046/rr.htm,доля компании; Au-эквивалент; 2024: 2071
+Gold Fields,ZA,2025,aisc,1645,USD/oz,company_doc,https://www.sec.gov/Archives/edgar/data/1172724/000162828026010046/rr.htm,2024: 1629; AIC 1927
+Gold Fields,ZA,2026 guidance,gold_production,2400-2600,koz,company_doc,https://www.sec.gov/Archives/edgar/data/1172724/000162828026010046/rr.htm,
+Gold Fields,ZA,2026 guidance,aisc,1800-2000,USD/oz,company_doc,https://www.sec.gov/Archives/edgar/data/1172724/000162828026010046/rr.htm,
+Kinross,CA,2025,gold_production,2012.106,koz,company_doc_copy,https://markets.financialcontent.com/ms.intelvalue/article/gnwcq-2026-2-18-kinross-reports-2025-fourth-quarter-and-full-year-results,доля компании; Au-эквивалент; 2024: 2128.052; копия релиза GlobeNewswire
+Kinross,CA,2025,aisc,1571,USD/oz,company_doc_copy,https://markets.financialcontent.com/ms.intelvalue/article/gnwcq-2026-2-18-kinross-reports-2025-fourth-quarter-and-full-year-results,на проданную унцию Au-экв.; 2024: 1388
+Kinross,CA,2026-2028 guidance,gold_production,2000,koz/year,company_doc_copy,https://markets.financialcontent.com/ms.intelvalue/article/gnwcq-2026-2-18-kinross-reports-2025-fourth-quarter-and-full-year-results,±5%
