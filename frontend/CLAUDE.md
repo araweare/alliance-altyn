@@ -2,7 +2,7 @@
 
 # Фронтенд: экран руководителя
 
-Next.js 16.5 (App Router) + React 19 + TypeScript, архитектура Feature-Sliced Design в адаптации под Next (`src/app` — маршруты, `src/views` — экраны), Tailwind v4 на фирменных токенах, three.js через React Three Fiber. Пока работает на моках, потом переключается на бэкенд через `NEXT_PUBLIC_API_MODE=http`.
+Next.js 16.5 (App Router) + React 19 + TypeScript, архитектура Feature-Sliced Design в адаптации под Next (`src/app` — маршруты, `src/views` — экраны), Tailwind v4 на фирменных токенах, three.js через React Three Fiber. Работает на бэкенде `altyn/api`, если `GET /api/health` ответил `OK`, иначе на моках.
 
 ## Команды
 

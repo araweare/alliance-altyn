@@ -3,13 +3,18 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { pipelineQueries } from '@/entities/pipeline';
-import { IS_DEMO_DATA } from '@/shared/api';
+import { detectApiSource } from '@/shared/api';
 import { cn, formatTime } from '@/shared/lib';
 import { Badge } from '@/shared/ui';
 
 /** Когда обновились данные, работает ли LLM и демо ли это. */
 export function DataStatus({ className }: { className?: string }) {
   const { data: pipeline } = useQuery(pipelineQueries.status());
+  const { data: source } = useQuery({
+    queryKey: ['api-source'],
+    queryFn: detectApiSource,
+    staleTime: Infinity,
+  });
   return (
     <div className={cn('flex flex-col gap-3 text-caption text-gray-500', className)}>
       {pipeline ? (
@@ -27,7 +32,7 @@ export function DataStatus({ className }: { className?: string }) {
           </span>
         </>
       ) : null}
-      {IS_DEMO_DATA ? (
+      {source === 'mock' ? (
         <Badge status="pending" className="self-start">
           Демо-данные
         </Badge>

@@ -1,4 +1,3 @@
-mod analyzer;
 mod economist;
 mod kaktus;
 mod mining;
@@ -33,7 +32,7 @@ async fn main() -> anyhow::Result<()> {
     // `worker analyze`: one-shot analysis of pending news; paid API, so not part of the loop.
     if std::env::args().nth(1).as_deref() == Some("analyze") {
         let api_key = std::env::var("DEEPSEEK_API_KEY").context("DEEPSEEK_API_KEY")?;
-        return analyzer::run(&pool, &http, &api_key).await;
+        return analyzer::run(&pool, &analyzer::Analyzer::new(http, api_key)).await;
     }
 
     // Workers loop forever; exit if any panics.

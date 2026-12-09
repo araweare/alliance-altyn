@@ -2,8 +2,8 @@
  * Контракт между фронтом и бэкендом.
  *
  * Бэкенд (слой «Выход» после сбора и обработки) отдаёт данные в этом формате по эндпоинтам из ENDPOINTS.
- * Фронт работает на моках (shared/api/mock) с теми же типами и переключается на бэкенд
- * переменной NEXT_PUBLIC_API_MODE=http. Даты — строки ISO 8601.
+ * Фронт работает на бэкенде, если GET /api/health ответил OK, иначе на моках (shared/api/mock)
+ * с теми же типами. Даты — строки ISO 8601.
  */
 
 // ─── Справочники (Приложения 1 и 2 кейса) ───────────────────────────────────
@@ -222,6 +222,8 @@ export interface ApiClient {
 
 /** HTTP-эндпоинты бэкенда */
 export const ENDPOINTS = {
+  /** GET → текст «OK», если бэкенд и база доступны */
+  health: '/api/health',
   /** GET ?period=7d|30d&department=… → ImpactIndexSnapshot */
   index: '/api/index',
   /** GET ?period=…&category=…&department=… → NewsEvent[] */
