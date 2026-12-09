@@ -1,0 +1,19 @@
+{
+  "name": "pipeline",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "embed": "node src/embed.ts",
+    "cluster": "node src/cluster.ts",
+    "index": "node src/index.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "dataset-builder",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc"
+  },
+  "type": "module",
+  "dependencies": {
+    "defuddle": "^0.19.13",
+    "linkedom": "^0.18.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true
+}
