@@ -32,7 +32,14 @@ export function createMockApi(): ApiClient {
         .filter((event) => !category || event.risks[category] > 0)
         .filter((event) => !department || event.departments.includes(department))
         .sort(byImpactThenDate);
-      return mockResponse(events);
+      // У демо-событий влияние сильнее, и реальные новости из базы (db-…) уходили бы в конец:
+      // чередуем, каждая вторая — реальная, внутри каждой группы порядок по силе сохраняется.
+      const real = events.filter((event) => event.id.startsWith('db-'));
+      const demo = events.filter((event) => !event.id.startsWith('db-'));
+      const mixed = Array.from({ length: Math.max(real.length, demo.length) }, (_, i) =>
+        [demo[i], real[i]].filter((event) => event !== undefined),
+      ).flat();
+      return mockResponse(mixed);
     },
 
     async getEvent(id) {
