@@ -18,7 +18,6 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     let database_url = std::env::var("DATABASE_URL")?;
-    let deepseek_api_key = std::env::var("DEEPSEEK_API_KEY").context("DEEPSEEK_API_KEY")?;
     let pool = PgPoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
@@ -30,12 +29,17 @@ async fn main() -> anyhow::Result<()> {
         .timeout(Duration::from_secs(30))
         .build()?;
 
+    // `worker analyze`: one-shot analysis of pending news; paid API, so not part of the loop.
+    if std::env::args().nth(1).as_deref() == Some("analyze") {
+        let api_key = std::env::var("DEEPSEEK_API_KEY").context("DEEPSEEK_API_KEY")?;
+        return analyzer::run(&pool, &http, &api_key).await;
+    }
+
     // Workers loop forever; exit if any panics.
     tokio::select! {
         res = tokio::spawn(openmeteo::run(pool.clone(), http.clone())) => res?,
         res = tokio::spawn(economist::run(pool.clone(), http.clone())) => res?,
-        res = tokio::spawn(kaktus::run(pool.clone(), http.clone())) => res?,
-        res = tokio::spawn(analyzer::run(pool, http, deepseek_api_key)) => res?,
+        res = tokio::spawn(kaktus::run(pool, http)) => res?,
     }
     Ok(())
 }

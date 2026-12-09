@@ -3,3 +3,7 @@ export DATABASE_URL := env("DATABASE_URL", "postgres://postgres:postgres@localho
 
 run:
     cargo run
+
+# Analyze pending news once via DeepSeek; needs DEEPSEEK_API_KEY.
+analyze:
+    cargo run -- analyze

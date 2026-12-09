@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use anyhow::{Context, anyhow, bail, ensure};
 use serde::Deserialize;
 use serde_json::json;
@@ -7,7 +5,6 @@ use sqlx::PgPool;
 
 const API_URL: &str = "https://api.deepseek.com/chat/completions";
 const MODEL: &str = "deepseek-flash";
-const INTERVAL: Duration = Duration::from_secs(60);
 const BATCH: i64 = 50;
 // temperature 0 makes retries mostly repeat the same bad output, so give up early.
 const MAX_ATTEMPTS: i16 = 3;
@@ -158,30 +155,26 @@ pub struct Relevance {
     pub reason: String,
 }
 
-/// Analyzes pending rss news every minute forever. Errors are logged, never fatal.
-pub async fn run(pool: PgPool, http: reqwest::Client, api_key: String) {
+/// Analyzes all pending rss news once, then returns.
+pub async fn run(pool: &PgPool, http: &reqwest::Client, api_key: &str) -> anyhow::Result<()> {
     let departments: String = DEPARTMENTS
         .iter()
         .map(|(id, name, duties)| format!("- {id} — {name}: {duties}\n"))
         .collect();
     let system_prompt = PROMPT.replace("{departments}", &departments);
-    let mut ticker = tokio::time::interval(INTERVAL);
-    loop {
-        ticker.tick().await;
-        if let Err(err) = poll(&pool, &http, &api_key, &system_prompt).await {
-            tracing::error!(?err, "analyzer: poll failed");
-        }
-    }
+    // Each poll takes one page; failed news drop out after MAX_ATTEMPTS, so this terminates.
+    while poll(pool, http, api_key, &system_prompt).await? > 0 {}
+    Ok(())
 }
 
 /// Transport/API errors abort the poll without burning attempts (bad key, no balance, outage);
-/// only bad model output counts as a failed attempt.
+/// only bad model output counts as a failed attempt. Returns processed count.
 async fn poll(
     pool: &PgPool,
     http: &reqwest::Client,
     api_key: &str,
     system_prompt: &str,
-) -> anyhow::Result<()> {
+) -> anyhow::Result<usize> {
     let pending: Vec<(i64, String)> = sqlx::query_as(
         "SELECT r.news_id, r.description
          FROM rss_news r
@@ -292,7 +285,7 @@ async fn poll(
             "analyzer: poll done"
         );
     }
-    Ok(())
+    Ok(analyzed + failed)
 }
 
 /// Parses and validates the model's JSON so nothing out of range reaches the DB.
