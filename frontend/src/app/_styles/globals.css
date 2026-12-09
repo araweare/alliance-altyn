@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+/*
+ * Альянс Алтын — фирменные токены для Tailwind v4.
+ * Источник: docs/Дизайн-система Альянс Алтын/colors_and_type.css и брендбук.
+ * Палитра сброшена до фирменной: новые цвета не добавлять.
+ */
+@theme {
+  --color-*: initial;
+
+  /* Основные */
+  --color-yellow: #fcb018; /* основной цвет бренда */
+  --color-yellow-hover: #e99f10;
+  --color-yellow-press: #f08811;
+  --color-yellow-soft: #ffecc5; /* тинт для поверхностей */
+  --color-yellow-panel: #ffe2a7; /* светло-жёлтые панели */
+  --color-orange: #ff760d; /* только акцент: подписи, плюсы, чекбоксы */
+  --color-orange-hover: #e86a0b;
+  --color-orange-press: #cc5a08;
+
+  /* Нейтральные */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ink: #121212; /* текст и тёмные фоны */
+  --color-graphite: #262626; /* инвертированные кнопки и контролы */
+  --color-gray-100: #f4f4f4;
+  --color-gray-200: #eaeaea;
+  --color-gray-300: #d9d9d9;
+  --color-gray-400: #b2b2b2;
+  --color-gray-500: #a7a7a7; /* светло-серый */
+  --color-gray-600: #646464; /* серый */
+  --color-gray-800: #333333; /* тёмно-серый */
+  --color-line: #e9e9e9; /* линии геосетки */
+
+  /* Сигнальные: знак влияния */
+  --color-norma: #00948d; /* «Норма», возможность (+) */
+  --color-avariya: #e22d00; /* «Авария», риск (−) */
+
+  /* Шрифты: переменные задаёт next/font в src/app/_styles/fonts.ts */
+  --font-sans: var(--font-onest), system-ui, -apple-system, sans-serif;
+  --font-number: var(--font-lato), var(--font-onest), sans-serif;
+
+  /* Типографика, десктоп 1440 */
+  --text-hero: 80px;
+  --text-hero--line-height: 0.92;
+  --text-hero--letter-spacing: -0.01em;
+  --text-display-1: 56px;
+  --text-display-1--line-height: 1.08;
+  --text-display-1--letter-spacing: -0.02em;
+  --text-display-2: 36px;
+  --text-display-2--line-height: 1.08;
+  --text-h1: 48px;
+  --text-h1--line-height: 1.1;
+  --text-h2: 36px;
+  --text-h2--line-height: 1.15;
+  --text-panel: 38px;
+  --text-panel--line-height: 1.08;
+  --text-h3: 24px;
+  --text-h3--line-height: 1.2;
+  --text-card: 24px;
+  --text-card--line-height: 1.12;
+  --text-h4: 20px;
+  --text-h4--line-height: 1.25;
+  --text-subtitle: 18px;
+  --text-subtitle--line-height: 1.33;
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 1.42;
+  --text-caption: 12px;
+  --text-caption--line-height: 1.2;
+  --text-number-1: 64px;
+  --text-number-1--line-height: 1;
+  --text-number-1--letter-spacing: -0.02em;
+  --text-number-2: 40px;
+  --text-number-2--line-height: 1.2;
+  --text-number-3: 24px;
+  --text-number-3--line-height: 1.2;
+  /* Значение индекса на главном экране */
+  --text-index: 152px;
+  --text-index--line-height: 0.85;
+  --text-index--letter-spacing: -0.04em;
+
+  /* Скругления */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-button: 16px;
+  --radius-lg: 20px;
+  --radius-card: 24px;
+  --radius-xl: 30px;
+  --radius-2xl: 40px;
+  --radius-panel: 60px;
+  --radius-pill: 999px;
+
+  /* Тени: минимальные, слои разделяются цветом */
+  --shadow-sm: 0 2px 8px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.08);
+  --shadow-lg: 0 16px 48px rgb(0 0 0 / 0.12);
+  --shadow-glow-orange: 0 12px 40px rgb(255 118 13 / 0.3);
+
+  /* Анимация: коротко, без пружин */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-duration: 250ms;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Геометрия фирменной геосетки с плюсами */
+:root {
+  --cross-size: 40px;
+  --cross-bar: 12px;
+  --cross-stroke: 2px;
+  --cross-gap: 14px;
+  --gutter: 40px;
+  /* Поля страницы: плюсы геосетки выступают за ячейку на --cross-size */
+  --page-x: 56px;
+  --page-top: 56px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --cross-size: 20px;
+    --cross-bar: 10px;
+    --cross-stroke: 1px;
+    --gutter: 20px;
+    --page-x: 20px;
+    --page-top: 24px;
+    /* Главная цифра на телефоне: «−1,8» помещается в ширину экрана */
+    --text-index: 112px;
+  }
+}
+
+/* Фирменный градиент «металл → золото» (только для брендовых поверхностей) */
+@utility bg-corp-gradient {
+  background-image: linear-gradient(135deg, #d4d9de 0%, #8f98a3 35%, #4a5768 70%, #ffb347 100%);
+}
+
+/* Подпись раздела: оранжевый капс 12/500 */
+@utility text-label {
+  font-size: var(--text-caption);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    color: var(--color-white);
+    background: var(--color-ink);
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Характер бренда: заголовки 400 с плотным интерлиньяжем */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+}

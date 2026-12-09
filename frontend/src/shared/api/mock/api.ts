@@ -1,0 +1,64 @@
+import type { ApiClient, EventsQuery, Period } from '../contract';
+import { assessByRules } from './assess';
+import { mockResponse } from './delay';
+import { buildMockEvents } from './events';
+import { buildMockIndex } from './impact-index';
+import { buildMockIndicators } from './indicators';
+import { buildMockPipeline } from './pipeline';
+import { buildMockRecommendations } from './recommendations';
+import { DAY } from './time';
+
+const PERIOD_MS: Record<Period, number> = { '7d': 7 * DAY, '30d': 30 * DAY };
+
+function byImpactThenDate(a: { impact: number; publishedAt: string }, b: typeof a) {
+  return Math.abs(b.impact) - Math.abs(a.impact) || b.publishedAt.localeCompare(a.publishedAt);
+}
+
+/** Мок бэкенда: те же методы и типы, что у HTTP-клиента; даты считаются от текущего момента. */
+export function createMockApi(): ApiClient {
+  return {
+    getIndex(query) {
+      const now = Date.now();
+      return mockResponse(
+        buildMockIndex(buildMockEvents(now), buildMockIndicators(now), query, now),
+      );
+    },
+
+    getEvents({ period, category, department }: EventsQuery) {
+      const now = Date.now();
+      const from = now - PERIOD_MS[period];
+      const events = buildMockEvents(now)
+        .filter((event) => Date.parse(event.publishedAt) >= from)
+        .filter((event) => !category || event.risks[category] > 0)
+        .filter((event) => !department || event.departments.includes(department))
+        .sort(byImpactThenDate);
+      return mockResponse(events);
+    },
+
+    async getEvent(id) {
+      const event = buildMockEvents(Date.now()).find((e) => e.id === id);
+      if (!event) throw new Error(`Событие ${id} не найдено`);
+      return mockResponse(event);
+    },
+
+    getIndicators() {
+      return mockResponse(buildMockIndicators(Date.now()));
+    },
+
+    getRecommendations({ department } = {}) {
+      const now = Date.now();
+      const active = buildMockRecommendations(now)
+        .filter((r) => !r.validUntil || Date.parse(r.validUntil) > now)
+        .filter((r) => !department || r.departments.includes(department));
+      return mockResponse(active);
+    },
+
+    getPipelineStatus() {
+      return mockResponse(buildMockPipeline(Date.now()));
+    },
+
+    assess(request) {
+      return mockResponse(assessByRules(request, Date.now()), 900);
+    },
+  };
+}
