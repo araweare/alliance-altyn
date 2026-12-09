@@ -79,6 +79,8 @@ export interface NewsEvent {
   explanation: string;
   departments: DepartmentId[];
   assessment: Assessment;
+  /** Придуманное событие из моков фронта, в интерфейсе с пометкой «Моковые данные». Бэкенд не присылает */
+  isDemo?: boolean;
 }
 
 // ─── Индекс (Уровень 2) ─────────────────────────────────────────────────────

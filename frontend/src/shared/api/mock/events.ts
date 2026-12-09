@@ -629,6 +629,7 @@ export function buildMockEvents(now: number): NewsEvent[] {
     explanation: seed.explanation,
     departments: seed.departments,
     assessment: { methods: seed.methods, confidence: seed.confidence },
+    isDemo: true,
   }));
   return [...demo, ...fromDb];
 }
