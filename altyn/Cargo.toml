@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["economist", "kaktus", "openmeteo", "rssnews", "worker"]
+members = ["worker"]
 
 [workspace.package]
 edition = "2024"
@@ -16,8 +16,3 @@ sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio",
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-
-economist = { path = "economist" }
-kaktus = { path = "kaktus" }
-openmeteo = { path = "openmeteo" }
-rssnews = { path = "rssnews" }

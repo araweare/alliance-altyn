@@ -26,13 +26,13 @@ pub async fn poll(pool: &PgPool, http: &reqwest::Client) -> anyhow::Result<usize
         .error_for_status()?
         .bytes()
         .await?;
-    let articles = rssnews::parse(&body)?;
-    rssnews::save(pool, SOURCE, &articles).await
+    let articles = crate::rssnews::parse(&body)?;
+    crate::rssnews::save(pool, SOURCE, &articles).await
 }
 
 #[cfg(test)]
 mod tests {
-    use rssnews::{Article, parse};
+    use crate::rssnews::{Article, parse};
 
     #[test]
     fn parses_economist_item() {

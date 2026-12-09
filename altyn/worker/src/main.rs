@@ -1,3 +1,8 @@
+mod economist;
+mod kaktus;
+mod openmeteo;
+mod rssnews;
+
 use std::time::Duration;
 
 use sqlx::postgres::PgPoolOptions;
