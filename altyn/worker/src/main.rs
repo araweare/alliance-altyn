@@ -1,3 +1,4 @@
+mod analyzer;
 mod economist;
 mod kaktus;
 mod openmeteo;
@@ -5,6 +6,7 @@ mod rssnews;
 
 use std::time::Duration;
 
+use anyhow::Context;
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]
@@ -16,6 +18,7 @@ async fn main() -> anyhow::Result<()> {
         .init();
 
     let database_url = std::env::var("DATABASE_URL")?;
+    let deepseek_api_key = std::env::var("DEEPSEEK_API_KEY").context("DEEPSEEK_API_KEY")?;
     let pool = PgPoolOptions::new()
         .max_connections(5)
         .connect(&database_url)
@@ -31,7 +34,8 @@ async fn main() -> anyhow::Result<()> {
     tokio::select! {
         res = tokio::spawn(openmeteo::run(pool.clone(), http.clone())) => res?,
         res = tokio::spawn(economist::run(pool.clone(), http.clone())) => res?,
-        res = tokio::spawn(kaktus::run(pool, http)) => res?,
+        res = tokio::spawn(kaktus::run(pool.clone(), http.clone())) => res?,
+        res = tokio::spawn(analyzer::run(pool, http, deepseek_api_key)) => res?,
     }
     Ok(())
 }
