@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import type { NewsEvent } from '@/shared/api';
 import { formatAgo, formatDay, formatPercent, formatTime } from '@/shared/lib';
-import { Tag } from '@/shared/ui';
+import { Badge, Tag } from '@/shared/ui';
 
 import { METHOD_LABELS, SCOPE_LABELS } from '../lib/top-risk';
 import { TONE_LABELS } from '../model/risk-categories';
@@ -31,6 +31,11 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
           </span>
           <span>{event.geo?.place ?? SCOPE_LABELS[event.scope]}</span>
         </p>
+        {event.isDemo ? (
+          <Badge status="muted" dot={false} className="self-start">
+            Моковые данные
+          </Badge>
+        ) : null}
         <h2 className="text-h3 text-balance text-white">{event.title}</h2>
         <p className="text-body text-gray-300">{event.text}</p>
         {event.source.url ? (
@@ -40,7 +45,7 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
             rel="noreferrer"
             className="inline-flex items-center gap-2 self-start text-body-sm text-yellow hover:text-yellow-hover"
           >
-            Открыть источник <ExternalLink aria-hidden className="size-3.5" />
+            Открыть новость <ExternalLink aria-hidden className="size-3.5" />
           </a>
         ) : null}
       </header>
