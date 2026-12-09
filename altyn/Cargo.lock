@@ -358,18 +358,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 
 [[package]]
-name = "economist"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "reqwest",
- "rssnews",
- "sqlx",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "either"
 version = "1.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -896,18 +884,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "kaktus"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "reqwest",
- "rssnews",
- "sqlx",
- "tokio",
- "tracing",
-]
-
-[[package]]
 name = "lazy_static"
 version = "1.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1078,20 +1054,6 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
-
-[[package]]
-name = "openmeteo"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "reqwest",
- "serde",
- "serde_json",
- "sqlx",
- "tokio",
- "tracing",
-]
 
 [[package]]
 name = "parking"
@@ -1456,17 +1418,6 @@ dependencies = [
  "atom_syndication",
  "derive_builder",
  "quick-xml",
-]
-
-[[package]]
-name = "rssnews"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "rss",
- "sqlx",
- "tracing",
 ]
 
 [[package]]
@@ -2570,12 +2521,14 @@ name = "worker"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "economist",
- "kaktus",
- "openmeteo",
+ "chrono",
  "reqwest",
+ "rss",
+ "serde",
+ "serde_json",
  "sqlx",
  "tokio",
+ "tracing",
  "tracing-subscriber",
 ]
 
