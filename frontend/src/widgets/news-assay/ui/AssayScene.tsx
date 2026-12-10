@@ -13,19 +13,11 @@ import {
 } from 'three';
 
 import { BRAND_COLORS } from '@/shared/config';
+import { BAR, BAR_FRAGMENT, BAR_VERTEX, createBarGeometry, POINT_FRAGMENT } from '@/shared/scene';
 
-import { BAR, createBarGeometry } from '../lib/bar';
 import { createNewsBody } from '../lib/news-body';
 import { CAMERA, createRelief } from '../lib/relief';
-import {
-  BAR_FRAGMENT,
-  BAR_VERTEX,
-  BODY_VERTEX,
-  GLOW_FRAGMENT,
-  GLOW_VERTEX,
-  POINT_FRAGMENT,
-  RELIEF_VERTEX,
-} from '../lib/shaders';
+import { BODY_VERTEX, GLOW_FRAGMENT, GLOW_VERTEX, RELIEF_VERTEX } from '../lib/shaders';
 import { createRig, moveRig, type AssayRig, type AssaySceneState } from '../model/rig';
 
 type RigRef = RefObject<AssayRig>;

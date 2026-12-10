@@ -32,7 +32,7 @@ export function Tabs<T extends string>({
       role="tablist"
       aria-label={label}
       className={cn(
-        'inline-flex max-w-full overflow-x-auto',
+        'inline-flex max-w-full [scrollbar-width:none] overflow-x-auto overflow-y-hidden',
         variant === 'pill' ? 'gap-1' : 'gap-6 border-b',
         variant === 'underline' && (onDark ? 'border-white/15' : 'border-gray-200'),
         className,

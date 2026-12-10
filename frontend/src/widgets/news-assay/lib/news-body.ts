@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Mesh, Vector3 } from 'three';
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
 
-import { createBarGeometry } from './bar';
+import { createBarGeometry } from '@/shared/scene';
 import { createRandom } from './noise';
 
 /** Лист новости, в единицах сцены */

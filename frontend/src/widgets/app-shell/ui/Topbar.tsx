@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 
+import { useRestoreCompletedAdvice } from '@/features/complete-advice';
 import { DepartmentSelect, useRestoreDepartment } from '@/features/select-department';
 import { PeriodTabs } from '@/features/select-period';
 
@@ -16,6 +17,7 @@ export function Topbar() {
   const pathname = usePathname();
   const active = findNavItem(pathname);
   useRestoreDepartment();
+  useRestoreCompletedAdvice();
 
   return (
     <header className="z-30 border-b border-white/10 bg-ink/90 backdrop-blur-md lg:sticky lg:top-0">

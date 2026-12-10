@@ -9,27 +9,25 @@ import {
   RECOMMENDATION_URGENCY,
   recommendationQueries,
 } from '@/entities/recommendation';
+import { useCompletedAdvice } from '@/features/complete-advice';
 import { useSelectedDepartment } from '@/features/select-department';
 import { ROUTES } from '@/shared/config';
 import { cn } from '@/shared/lib';
 import { Skeleton } from '@/shared/ui';
 
-const KIND_DOT = {
-  avoid: 'bg-avariya',
-  prepare: 'bg-yellow',
-  opportunity: 'bg-norma',
-  check: 'bg-gray-400',
-} as const;
-
 /** Короткий список того, что нужно решить сегодня, со ссылкой на все советы. */
 export function TodayAdvice() {
   const department = useSelectedDepartment();
+  const completed = useCompletedAdvice();
   const { data } = useQuery(recommendationQueries.list({ department }));
 
   // Срочное вперёд; внутри одной срочности бэкенд уже поставил первым совет по самому влиятельному событию
-  const advice = (data ?? []).toSorted(
-    (a, b) => RECOMMENDATION_URGENCY[a.urgency].order - RECOMMENDATION_URGENCY[b.urgency].order,
-  );
+  // Сделанное уже не нужно показывать
+  const advice = (data ?? [])
+    .filter((r) => !completed.includes(r.id))
+    .toSorted(
+      (a, b) => RECOMMENDATION_URGENCY[a.urgency].order - RECOMMENDATION_URGENCY[b.urgency].order,
+    );
   const urgent = advice.filter((r) => r.urgency !== 'week').length;
 
   return (
@@ -41,8 +39,10 @@ export function TodayAdvice() {
         {!data
           ? 'Загружаем советы'
           : urgent
-            ? `${urgent} из ${data.length} советов срочные`
-            : 'Срочных советов нет'}
+            ? `${urgent} из ${advice.length} советов срочные`
+            : advice.length
+              ? 'Срочных советов нет'
+              : 'Все советы сделаны'}
       </p>
 
       <ol className="mt-6 flex flex-col">
@@ -54,7 +54,10 @@ export function TodayAdvice() {
                   className="group flex flex-col gap-1.5 rounded-sm py-4 focus-visible:outline-2 focus-visible:outline-orange"
                 >
                   <span className="flex items-center gap-2 text-caption text-gray-500">
-                    <span aria-hidden className={cn('size-1.5 rounded-pill', KIND_DOT[r.kind])} />
+                    <span
+                      aria-hidden
+                      className={cn('size-1.5 rounded-pill', RECOMMENDATION_KINDS[r.kind].dot)}
+                    />
                     <span className="text-gray-300">{RECOMMENDATION_KINDS[r.kind].label}</span>
                     <span className={r.urgency === 'now' ? 'text-orange' : undefined}>
                       {RECOMMENDATION_URGENCY[r.urgency].label.toLowerCase()}

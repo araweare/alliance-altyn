@@ -1,10 +1,13 @@
 import type { RecommendationKind, RecommendationUrgency } from '@/shared/api';
 
-export const RECOMMENDATION_KINDS: Record<RecommendationKind, { label: string }> = {
-  avoid: { label: 'Не делать' },
-  prepare: { label: 'Подготовиться' },
-  opportunity: { label: 'Возможность' },
-  check: { label: 'Проверить' },
+export const RECOMMENDATION_KINDS: Record<
+  RecommendationKind,
+  { label: string; /** Цвет точки рядом с подписью */ dot: string }
+> = {
+  avoid: { label: 'Не делать', dot: 'bg-avariya' },
+  prepare: { label: 'Подготовиться', dot: 'bg-yellow' },
+  opportunity: { label: 'Возможность', dot: 'bg-norma' },
+  check: { label: 'Проверить', dot: 'bg-gray-400' },
 };
 
 export const RECOMMENDATION_URGENCY: Record<
@@ -15,8 +18,3 @@ export const RECOMMENDATION_URGENCY: Record<
   today: { label: 'Сегодня', order: 1 },
   week: { label: 'На неделе', order: 2 },
 };
-
-export const GENERATED_BY_LABELS = {
-  llm: 'Совет LLM',
-  rules: 'Правило системы',
-} as const;

@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 
 import { eventQueries } from '@/entities/event';
 import { recommendationQueries } from '@/entities/recommendation';
+import { useCompletedAdvice } from '@/features/complete-advice';
 import { useSelectedDepartment } from '@/features/select-department';
 import { useSelectedPeriod } from '@/features/select-period';
 import { cn } from '@/shared/lib';
@@ -20,11 +21,13 @@ const COUNTER_TITLE: Record<NavCounter, string> = {
 function useCounters(): Record<NavCounter, number | undefined> {
   const period = useSelectedPeriod();
   const department = useSelectedDepartment();
+  const completed = useCompletedAdvice();
   const events = useQuery(eventQueries.list({ period, department }));
   const advice = useQuery(recommendationQueries.list({ department }));
   return {
     'critical-events': events.data?.filter((e) => Math.abs(e.impact) >= 4).length,
-    'urgent-advice': advice.data?.filter((r) => r.urgency !== 'week').length,
+    'urgent-advice': advice.data?.filter((r) => r.urgency !== 'week' && !completed.includes(r.id))
+      .length,
   };
 }
 
