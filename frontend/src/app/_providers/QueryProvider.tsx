@@ -11,6 +11,8 @@ export function QueryProvider({ children }: { children: ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 60_000,
+            // Индекс меняется сам: вклад событий слабеет, приходят новые новости
+            refetchInterval: 5 * 60_000,
             refetchOnWindowFocus: false,
           },
         },

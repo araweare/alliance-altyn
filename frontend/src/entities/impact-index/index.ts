@@ -4,6 +4,7 @@ export type { IndexLevelInfo } from './model/levels';
 export { IndexScale } from './ui/IndexScale';
 export { ScoreDelta } from './ui/ScoreDelta';
 export type {
+  DepartmentIndex,
   ImpactIndexSnapshot,
   IndexContribution,
   IndexLevel,

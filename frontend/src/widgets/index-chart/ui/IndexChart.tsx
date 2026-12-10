@@ -10,7 +10,13 @@ import { Area, Line, LinePath } from '@visx/shape';
 import { useId, useMemo, useState, type PointerEvent } from 'react';
 
 import { eventQueries, type NewsEvent } from '@/entities/event';
-import { INDEX_LEVELS, indexQueries, ScoreDelta, type IndexPoint } from '@/entities/impact-index';
+import {
+  INDEX_LEVELS,
+  indexQueries,
+  ScoreDelta,
+  type IndexContribution,
+  type IndexPoint,
+} from '@/entities/impact-index';
 import { useOpenEvent } from '@/features/open-event';
 import { useSelectedDepartment } from '@/features/select-department';
 import { PERIOD_LABELS, useSelectedPeriod } from '@/features/select-period';
@@ -19,7 +25,6 @@ import { BRAND_COLORS } from '@/shared/config';
 import { formatDay, formatScore, formatShortDay, formatTime } from '@/shared/lib';
 import { Skeleton } from '@/shared/ui';
 
-const HEIGHT = 300;
 const MARGIN = { top: 16, right: 16, bottom: 32, left: 40 };
 /** Пороги уровней обстановки, как в INDEX_LEVELS */
 const THRESHOLDS = [1, -1, -2.5];
@@ -32,6 +37,13 @@ function levelOf(value: number): IndexLevel {
   return 'reaction';
 }
 
+interface Marker {
+  event: NewsEvent;
+  delta: number;
+  cx: number;
+  cy: number;
+}
+
 function nearest(points: IndexPoint[], time: number) {
   let best = points[0]!;
   for (const point of points) {
@@ -40,7 +52,13 @@ function nearest(points: IndexPoint[], time: number) {
   return best;
 }
 
-/** Индекс за период: линия, заливка до нуля цветом знака, отметки сильных событий. */
+const SERIES = [
+  { id: 'value', label: 'Индекс', color: BRAND_COLORS.white },
+  { id: 'positive', label: 'Возможности, сумма плюсов', color: BRAND_COLORS.norma },
+  { id: 'negative', label: 'Риски, сумма минусов', color: BRAND_COLORS.avariya },
+] as const;
+
+/** Индекс за период и две силы, которые его двигают: сумма плюсов и сумма минусов. */
 export function IndexChart() {
   const period = useSelectedPeriod();
   const department = useSelectedDepartment();
@@ -49,6 +67,7 @@ export function IndexChart() {
 
   const first = snapshot?.history[0];
   const change = snapshot && first ? snapshot.value - first.value : 0;
+  const hasSides = first?.positive !== undefined;
 
   return (
     <div className="flex h-full flex-col">
@@ -56,42 +75,67 @@ export function IndexChart() {
         <div className="flex flex-col gap-1">
           <h2 className="text-h4 text-white">Индекс {PERIOD_LABELS[period].long}</h2>
           <p className="text-body-sm text-gray-500">
-            Точки — события, которые сдвинули индекс сильнее всего. Нажмите, чтобы открыть.
+            Точки — события, которые сейчас сдвигают индекс сильнее всего. Нажмите, чтобы открыть.
           </p>
         </div>
         {snapshot ? (
           <div className="flex flex-col items-end gap-1">
             <ScoreDelta value={change} className="text-number-3" />
-            <span className="text-caption text-gray-500">
+            <span className="text-caption whitespace-nowrap text-gray-500">
               изменение {PERIOD_LABELS[period].long}
             </span>
           </div>
         ) : null}
       </div>
-      <div className="mt-6 flex-1">
+      {hasSides ? (
+        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-body-sm text-gray-400">
+          {SERIES.map(({ id, label, color }) => (
+            <li key={id} className="flex items-center gap-2">
+              <span
+                aria-hidden
+                className="h-0.5 w-4 rounded-pill"
+                style={{ backgroundColor: color }}
+              />
+              {label}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {/* График занимает всю высоту ячейки, какой бы длинной ни была соседняя */}
+      <div className="relative mt-4 min-h-[340px] flex-1 *:absolute *:inset-0">
         {snapshot && events ? (
-          <Chart history={snapshot.history} events={events} />
+          <Chart
+            history={snapshot.history}
+            events={events}
+            contributions={snapshot.contributions}
+          />
         ) : (
-          <Skeleton className="h-[300px] w-full" />
+          <Skeleton />
         )}
       </div>
     </div>
   );
 }
 
-function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[] }) {
-  const { parentRef, width } = useParentSize({ debounceTime: 50 });
+interface ChartProps {
+  history: IndexPoint[];
+  events: NewsEvent[];
+  contributions: IndexContribution[];
+}
+
+function Chart({ history, events, contributions }: ChartProps) {
+  const { parentRef, width, height } = useParentSize({ debounceTime: 50 });
   const clipId = useId();
   const openEvent = useOpenEvent();
   const [hover, setHover] = useState<IndexPoint | null>(null);
-  const [hoverEvent, setHoverEvent] = useState<NewsEvent | null>(null);
+  const [hoverEvent, setHoverEvent] = useState<Marker | null>(null);
 
   const innerWidth = Math.max(0, width - MARGIN.left - MARGIN.right);
-  const innerHeight = HEIGHT - MARGIN.top - MARGIN.bottom;
+  const innerHeight = Math.max(0, height - MARGIN.top - MARGIN.bottom);
 
   const { x, y, markers } = useMemo(() => {
     const times = history.map((p) => Date.parse(p.at));
-    const values = history.map((p) => p.value);
+    const values = history.flatMap((p) => [p.value, p.positive ?? 0, p.negative ?? 0]);
     const x = scaleTime({
       domain: [Math.min(...times), Math.max(...times)],
       range: [0, innerWidth],
@@ -103,15 +147,17 @@ function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[]
       ],
       range: [innerHeight, 0],
     });
-    const markers = events
-      .filter((e) => Math.abs(e.impact) >= 3)
-      .slice(0, MAX_MARKERS)
-      .map((event) => {
-        const point = nearest(history, Date.parse(event.publishedAt));
-        return { event, cx: x(new Date(event.publishedAt)), cy: y(point.value) };
-      });
+    const start = Math.min(...times);
+    const markers = contributions
+      .flatMap(({ kind, refId, delta }): Marker[] => {
+        const event = kind === 'event' ? events.find((e) => e.id === refId) : undefined;
+        const at = event ? Date.parse(event.publishedAt) : 0;
+        if (!event || at < start) return [];
+        return [{ event, delta, cx: x(new Date(at)), cy: y(nearest(history, at).value) }];
+      })
+      .slice(0, MAX_MARKERS);
     return { x, y, markers };
-  }, [history, events, innerWidth, innerHeight]);
+  }, [history, events, contributions, innerWidth, innerHeight]);
 
   const zero = y(0);
   const getX = (p: IndexPoint) => x(new Date(p.at));
@@ -124,15 +170,12 @@ function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[]
   };
 
   return (
-    <div ref={parentRef} className="relative h-[300px] w-full">
+    <div ref={parentRef} className="size-full">
       {width > 0 ? (
-        <svg width={width} height={HEIGHT} role="img" aria-label="График индекса за период">
+        <svg width={width} height={height} role="img" aria-label="График индекса за период">
           <defs>
-            <clipPath id={`${clipId}-above`}>
-              <rect x={0} y={0} width={innerWidth} height={zero} />
-            </clipPath>
-            <clipPath id={`${clipId}-below`}>
-              <rect x={0} y={zero} width={innerWidth} height={innerHeight - zero} />
+            <clipPath id={clipId}>
+              <rect x={0} y={0} width={innerWidth} height={innerHeight} />
             </clipPath>
           </defs>
           <g transform={`translate(${MARGIN.left},${MARGIN.top})`}>
@@ -149,26 +192,32 @@ function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[]
               ) : null,
             )}
 
-            <Area
-              data={history}
-              x={getX}
-              y0={zero}
-              y1={getY}
-              curve={curveMonotoneX}
-              fill={BRAND_COLORS.norma}
-              fillOpacity={0.22}
-              clipPath={`url(#${clipId}-above)`}
-            />
-            <Area
-              data={history}
-              x={getX}
-              y0={zero}
-              y1={getY}
-              curve={curveMonotoneX}
-              fill={BRAND_COLORS.avariya}
-              fillOpacity={0.22}
-              clipPath={`url(#${clipId}-below)`}
-            />
+            {(['positive', 'negative'] as const).map((side) => {
+              const color = side === 'positive' ? BRAND_COLORS.norma : BRAND_COLORS.avariya;
+              const getSide = (p: IndexPoint) => y(p[side] ?? 0);
+              return (
+                <g key={side} clipPath={`url(#${clipId})`}>
+                  <Area
+                    data={history}
+                    x={getX}
+                    y0={zero}
+                    y1={getSide}
+                    curve={curveMonotoneX}
+                    fill={color}
+                    fillOpacity={0.14}
+                  />
+                  <LinePath
+                    data={history}
+                    x={getX}
+                    y={getSide}
+                    curve={curveMonotoneX}
+                    stroke={color}
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                  />
+                </g>
+              );
+            })}
             <Line
               from={{ x: 0, y: zero }}
               to={{ x: innerWidth, y: zero }}
@@ -181,7 +230,7 @@ function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[]
               y={getY}
               curve={curveMonotoneX}
               stroke={BRAND_COLORS.white}
-              strokeWidth={2}
+              strokeWidth={2.5}
               strokeLinecap="round"
             />
 
@@ -240,46 +289,45 @@ function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[]
               onPointerLeave={() => setHover(null)}
             />
 
-            {markers.map(({ event, cx, cy }) => (
-              <g
-                key={event.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Открыть событие: ${event.title}`}
-                className="cursor-pointer outline-none"
-                onClick={() => openEvent(event.id)}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && openEvent(event.id)}
-                onPointerEnter={() => setHoverEvent(event)}
-                onPointerLeave={() => setHoverEvent(null)}
-                onFocus={() => setHoverEvent(event)}
-                onBlur={() => setHoverEvent(null)}
-              >
-                <circle cx={cx} cy={cy} r={14} fill="transparent" />
-                <circle
-                  cx={cx}
-                  cy={cy}
-                  r={6}
-                  fill={event.impact < 0 ? BRAND_COLORS.avariya : BRAND_COLORS.norma}
-                  stroke={BRAND_COLORS.ink}
-                  strokeWidth={2}
-                />
-              </g>
-            ))}
+            {markers.map((marker) => {
+              const { event, delta, cx, cy } = marker;
+              return (
+                <g
+                  key={event.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Открыть событие: ${event.title}`}
+                  className="cursor-pointer outline-none"
+                  onClick={() => openEvent(event.id)}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && openEvent(event.id)}
+                  onPointerEnter={() => setHoverEvent(marker)}
+                  onPointerLeave={() => setHoverEvent(null)}
+                  onFocus={() => setHoverEvent(marker)}
+                  onBlur={() => setHoverEvent(null)}
+                >
+                  <circle cx={cx} cy={cy} r={14} fill="transparent" />
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={6}
+                    fill={delta < 0 ? BRAND_COLORS.avariya : BRAND_COLORS.norma}
+                    stroke={BRAND_COLORS.ink}
+                    strokeWidth={2}
+                  />
+                </g>
+              );
+            })}
           </g>
         </svg>
       ) : null}
 
       {hoverEvent ? (
-        <Tooltip
-          left={MARGIN.left + x(new Date(hoverEvent.publishedAt))}
-          top={MARGIN.top + y(nearest(history, Date.parse(hoverEvent.publishedAt)).value)}
-          width={width}
-        >
+        <Tooltip left={MARGIN.left + hoverEvent.cx} top={MARGIN.top + hoverEvent.cy} width={width}>
           <span className="text-caption text-gray-400">
-            {formatDay(hoverEvent.publishedAt)}, влияние{' '}
-            {formatScore(hoverEvent.impact, { digits: 0 })}
+            {formatDay(hoverEvent.event.publishedAt)}, сейчас{' '}
+            {formatScore(hoverEvent.delta, { digits: 2 })} к индексу
           </span>
-          <span className="text-body-sm text-white">{hoverEvent.title}</span>
+          <span className="text-body-sm text-white">{hoverEvent.event.title}</span>
         </Tooltip>
       ) : hover ? (
         <Tooltip left={MARGIN.left + getX(hover)} top={MARGIN.top + getY(hover)} width={width}>
@@ -292,6 +340,16 @@ function Chart({ history, events }: { history: IndexPoint[]; events: NewsEvent[]
               {INDEX_LEVELS[levelOf(hover.value)].label}
             </span>
           </span>
+          {hover.positive !== undefined && hover.negative !== undefined ? (
+            <span className="flex flex-col text-caption text-gray-300">
+              <span>
+                Возможности <ScoreDelta value={hover.positive} digits={1} />
+              </span>
+              <span>
+                Риски <ScoreDelta value={hover.negative} digits={1} />
+              </span>
+            </span>
+          ) : null}
         </Tooltip>
       ) : null}
     </div>

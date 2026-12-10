@@ -123,9 +123,16 @@ export function NewsAssay() {
   const [problem, setProblem] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
 
-  const { phase, submission, outcome, failed, submit, reset } = useAssessNews(
-    ASSAY_STEPS.length * (animated ? STEP_MS : STEP_MS / 3),
-  );
+  const {
+    phase,
+    submission,
+    event,
+    problem: failure,
+    submit,
+    reset,
+    remove,
+    removal,
+  } = useAssessNews(ASSAY_STEPS.length * (animated ? STEP_MS : STEP_MS / 3));
   const stepDuration = animated ? STEP_MS : STEP_MS / 3;
   const step = useAssayStep(phase === 'processing', stepDuration);
 
@@ -152,7 +159,8 @@ export function NewsAssay() {
     if (phase === 'done') heading.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  const impact = outcome?.event.impact ?? null;
+  const impact = event?.impact ?? null;
+  const articleId = event?.flow?.articleId;
   const linking = focused || input.trim().length > 0;
   const scene = useMemo<AssaySceneState>(
     () => ({ phase, linking, dragging, impact }),
@@ -231,7 +239,7 @@ export function NewsAssay() {
                 <p className="max-w-sm text-body text-gray-300 max-md:sr-only lg:text-subtitle">
                   {dragging
                     ? 'Разбор начнётся сразу.'
-                    : 'Подойдёт ссылка или файл. Система найдёт риски и посчитает, как новость повлияет на компанию.'}
+                    : 'Подойдёт текст, ссылка или файл. Система найдёт риски и посчитает, как новость сдвинет индекс.'}
                 </p>
               </motion.div>
             ) : phase === 'processing' ? (
@@ -243,9 +251,9 @@ export function NewsAssay() {
                   {submission?.label}
                 </p>
               </motion.div>
-            ) : outcome ? (
+            ) : event ? (
               <motion.div key="done" {...fade(animated ? 1 : 0)}>
-                <ImpactHeadline event={outcome.event} animated={animated} />
+                <ImpactHeadline event={event} animated={animated} />
               </motion.div>
             ) : null}
           </AnimatePresence>
@@ -258,12 +266,7 @@ export function NewsAssay() {
                 <NewsIntake
                   value={input}
                   onValueChange={setInput}
-                  problem={
-                    problem ??
-                    (failed
-                      ? 'Не удалось получить оценку. Проверьте связь с сервером и попробуйте ещё раз.'
-                      : null)
-                  }
+                  problem={problem ?? failure}
                   onProblem={setProblem}
                   onSubmit={send}
                   onFile={sendFile}
@@ -280,7 +283,7 @@ export function NewsAssay() {
       </section>
 
       <AnimatePresence>
-        {phase === 'done' && outcome ? (
+        {phase === 'done' && event ? (
           <motion.aside
             key="result"
             aria-label="Разбор новости"
@@ -298,7 +301,13 @@ export function NewsAssay() {
               'xl:absolute xl:inset-y-6 xl:right-6 xl:m-0 xl:w-112',
             )}
           >
-            <AssayResult outcome={outcome} onReset={startOver} headingRef={heading} />
+            <AssayResult
+              event={event}
+              onRemove={articleId ? () => remove(articleId) : undefined}
+              removal={removal}
+              onReset={startOver}
+              headingRef={heading}
+            />
           </motion.aside>
         ) : null}
       </AnimatePresence>

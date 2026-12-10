@@ -32,7 +32,7 @@ export function IndicatorsBoard() {
         list.length ? (
           <CrossGrid tone="dark" minHeight="22rem">
             {list.map((indicator) => (
-              <CrossCell key={indicator.id} span={2}>
+              <CrossCell key={indicator.id} span={list.length % 3 === 0 ? 2 : 3}>
                 <IndicatorCard indicator={indicator} />
               </CrossCell>
             ))}
@@ -78,7 +78,7 @@ function IndicatorCard({ indicator }: { indicator: ExternalIndicator }) {
           tone === 'avariya' ? 'text-avariya' : tone === 'norma' ? 'text-norma' : 'text-gray-500',
         )}
       >
-        {formatIndicatorChange(indicator)} к прошлому значению
+        {formatIndicatorChange(indicator)} за 7 дней
       </p>
 
       <Sparkline

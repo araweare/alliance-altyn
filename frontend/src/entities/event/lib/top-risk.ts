@@ -20,6 +20,6 @@ export const SCOPE_LABELS = {
 
 export const METHOD_LABELS = {
   rules: 'Правила',
-  classifier: 'Классификатор',
+  classifier: 'Своя модель',
   llm: 'LLM',
 } as const;

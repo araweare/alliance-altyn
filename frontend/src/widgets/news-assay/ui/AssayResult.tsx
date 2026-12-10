@@ -5,10 +5,11 @@ import type { Ref } from 'react';
 
 import { DEPARTMENTS_BY_ID } from '@/entities/department';
 import { METHOD_LABELS, RiskBars, SCOPE_LABELS } from '@/entities/event';
-import type { AssessOutcome } from '@/features/assess-news';
-import type { AssessFallback } from '@/shared/api';
+import type { AssessFallback, AssessResult } from '@/shared/api';
 import { formatPercent } from '@/shared/lib';
 import { Button, Tag } from '@/shared/ui';
+
+import { AssayFlow } from './AssayFlow';
 
 /** Почему оценили правила, а не LLM: говорим прямо, чтобы оценку не приняли за модельную */
 const FALLBACK_NOTICE: Record<AssessFallback, string> = {
@@ -16,25 +17,21 @@ const FALLBACK_NOTICE: Record<AssessFallback, string> = {
     'Бесплатные токены LLM пока закончились. Новость оценили правила по ключевым словам, лимит восстановится позже.',
   unavailable: 'LLM сейчас не отвечает. Новость оценили правила по ключевым словам.',
   'not-configured':
-    'LLM не подключена: не задан ключ Gemini. Новость оценили правила по ключевым словам.',
+    'Новость оценили правила по ключевым словам. LLM и сервер со своей моделью здесь не подключены.',
 };
 
-const SAMPLE_NOTICE =
-  'Чтение ссылок и документов ещё подключаем. Пока показываем разбор примера, а не вашего источника.';
-
 interface AssayResultProps {
-  outcome: AssessOutcome;
+  event: AssessResult;
+  /** Убрать новость из индекса; нет, если она не сохранена */
+  onRemove?: () => void;
+  removal: 'idle' | 'pending' | 'error' | 'success';
   onReset: () => void;
   headingRef: Ref<HTMLHeadingElement>;
 }
 
 /** Разбор новости рядом со слитком: что случилось, почему такая оценка, кого касается. */
-export function AssayResult({
-  outcome: { event, isSample },
-  onReset,
-  headingRef,
-}: AssayResultProps) {
-  const notice = isSample ? SAMPLE_NOTICE : event.fallback ? FALLBACK_NOTICE[event.fallback] : null;
+export function AssayResult({ event, onRemove, removal, onReset, headingRef }: AssayResultProps) {
+  const notice = event.fallback ? FALLBACK_NOTICE[event.fallback] : null;
   return (
     <>
       <div className="flex [scrollbar-width:thin] [scrollbar-color:var(--color-gray-600)_transparent] flex-col gap-8 p-6 lg:p-8 xl:min-h-0 xl:flex-1 xl:overflow-x-hidden xl:overflow-y-auto">
@@ -63,6 +60,8 @@ export function AssayResult({
           <p className="text-body text-gray-300">{event.explanation}</p>
         </header>
 
+        {event.flow ? <AssayFlow flow={event.flow} /> : null}
+
         <section className="flex flex-col gap-4">
           <h3 className="text-body-sm text-gray-400">Категории риска</h3>
           <RiskBars risks={event.risks} />
@@ -87,10 +86,26 @@ export function AssayResult({
           Уверенность {formatPercent(event.assessment.confidence)}
         </p>
       </div>
-      <div className="border-t border-white/10 p-4">
+      <div className="flex flex-col gap-2 border-t border-white/10 p-4">
         <Button variant="outline" className="w-full" onClick={onReset}>
           Проверить другую новость
         </Button>
+        {removal === 'success' ? (
+          <p role="status" className="py-2 text-center text-body-sm text-gray-400">
+            Новость убрана, индекс вернулся к прежнему значению.
+          </p>
+        ) : onRemove ? (
+          <Button
+            variant="text"
+            className="self-center text-body-sm text-gray-400 normal-case"
+            onClick={onRemove}
+            disabled={removal === 'pending'}
+          >
+            {removal === 'error'
+              ? 'Не получилось, попробовать ещё раз'
+              : 'Убрать эту новость из индекса'}
+          </Button>
+        ) : null}
       </div>
     </>
   );

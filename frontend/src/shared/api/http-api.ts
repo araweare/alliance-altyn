@@ -13,6 +13,7 @@ export function createHttpApi(): ApiClient {
   return {
     getIndex: ({ period, department }) =>
       http(`${ENDPOINTS.index}${query({ period, department })}`),
+    getDepartments: () => http(ENDPOINTS.departments),
     getEvents: ({ period, category, department }) =>
       http(`${ENDPOINTS.events}${query({ period, category, department })}`),
     getEvent: (id) => http(ENDPOINTS.event(id)),
@@ -21,5 +22,8 @@ export function createHttpApi(): ApiClient {
       http(`${ENDPOINTS.recommendations}${query({ department })}`),
     getPipelineStatus: () => http(ENDPOINTS.pipeline),
     assess: (request) => http(ENDPOINTS.assess, { method: 'POST', body: JSON.stringify(request) }),
+    removeAssessed: async (articleId) => {
+      await http(ENDPOINTS.assessed(articleId), { method: 'DELETE' });
+    },
   };
 }

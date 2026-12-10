@@ -8,7 +8,7 @@ export interface IndexLevelInfo {
   tone: 'norma' | 'yellow' | 'orange' | 'avariya';
 }
 
-/** Пороги совпадают с levelOf в моках и с бэкендом: ≥1, (−1;1), (−2,5;−1], ≤−2,5 */
+/** Пороги совпадают с levelOf в pipeline/src/view.ts: ≥1, (−1;1), (−2,5;−1], ≤−2,5 */
 export const INDEX_LEVELS: Record<IndexLevel, IndexLevelInfo> = {
   favorable: {
     label: 'Благоприятно',
@@ -22,7 +22,7 @@ export const INDEX_LEVELS: Record<IndexLevel, IndexLevelInfo> = {
   },
   attention: {
     label: 'Требует внимания',
-    hint: 'Есть риски для работы рудника и поставок. Проверьте советы на сегодня.',
+    hint: 'Есть риски для работы рудника и поставок. Проверьте советы.',
     tone: 'orange',
   },
   reaction: {

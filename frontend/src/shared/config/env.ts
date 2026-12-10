@@ -1,8 +1,8 @@
 const CONFIGURED_API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 /**
- * Адрес бэкенда (altyn/api). Жив ли он, фронт проверяет сам через /api/health
- * и без него работает на моках. Другой адрес — в .env.local: NEXT_PUBLIC_API_URL=…
+ * Адрес бэкенда (pipeline/src/server.ts). Жив ли он, фронт проверяет сам через /api/health
+ * и без него работает на снимке данных. Другой адрес — в .env.local: NEXT_PUBLIC_API_URL=…
  */
 export const API_URL = CONFIGURED_API_URL || 'http://localhost:8000';
 

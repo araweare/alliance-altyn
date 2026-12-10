@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Activity } from 'lucide-react';
+import { Activity, Newspaper } from 'lucide-react';
 import Link from 'next/link';
 
 import { indexQueries, ScoreDelta, type IndexContribution } from '@/entities/impact-index';
@@ -9,24 +9,24 @@ import { useOpenEvent } from '@/features/open-event';
 import { useSelectedDepartment } from '@/features/select-department';
 import { useSelectedPeriod } from '@/features/select-period';
 import { ROUTES } from '@/shared/config';
-import { cn } from '@/shared/lib';
+import { cn, plural } from '@/shared/lib';
 import { Skeleton } from '@/shared/ui';
 
-/** Объяснение индекса: что тянет вниз, что поддерживает. Сумма вкладов равна значению индекса. */
+/** Самые влиятельные события и показатели: насколько индекс был бы другим без каждого из них. */
 export function IndexDrivers() {
   const period = useSelectedPeriod();
   const department = useSelectedDepartment();
   const { data } = useQuery(indexQueries.snapshot({ period, department }));
 
   const negative = data?.contributions.filter((c) => c.delta < 0).slice(0, 5) ?? [];
-  const positive = data?.contributions.filter((c) => c.delta > 0).slice(0, 3) ?? [];
+  const positive = data?.contributions.filter((c) => c.delta > 0).slice(0, 5) ?? [];
   const max = Math.max(0.01, ...(data?.contributions.map((c) => Math.abs(c.delta)) ?? []));
 
   return (
     <div className="flex h-full flex-col">
       <h2 className="text-h4 text-white">Что влияет сейчас</h2>
       <p className="mt-1 text-body-sm text-gray-500">
-        Вклад в индекс с учётом давности: свежие события весят больше.
+        На сколько пунктов индекс был бы другим без этого события.
       </p>
       {data ? (
         <div className="mt-6 flex flex-col gap-6">
@@ -63,6 +63,14 @@ function Group({ title, items, max }: { title: string; items: IndexContribution[
                     aria-label="Показатель"
                     className="mt-0.5 size-3.5 flex-none text-gray-600"
                   />
+                ) : item.articles && item.articles > 1 ? (
+                  <span
+                    className="mt-0.5 flex flex-none items-center gap-1 text-caption text-gray-500"
+                    title={`${item.articles} ${plural(item.articles, ['публикация', 'публикации', 'публикаций'])} об этом событии`}
+                  >
+                    {item.articles}
+                    <Newspaper aria-hidden className="size-3.5 text-gray-600" />
+                  </span>
                 ) : null}
               </span>
               <span className="ml-15 block h-1 rounded-pill bg-white/6">

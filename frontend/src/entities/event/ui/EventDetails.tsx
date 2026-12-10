@@ -1,9 +1,9 @@
 import { Cpu, ExternalLink } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-import type { NewsEvent } from '@/shared/api';
-import { formatAgo, formatDay, formatPercent, formatTime } from '@/shared/lib';
-import { Badge, Tag } from '@/shared/ui';
+import type { ArticleRef, NewsEvent } from '@/shared/api';
+import { formatAgo, formatDay, formatPercent, formatTime, plural } from '@/shared/lib';
+import { Tag } from '@/shared/ui';
 
 import { METHOD_LABELS, SCOPE_LABELS } from '../lib/top-risk';
 import { TONE_LABELS } from '../model/risk-categories';
@@ -16,6 +16,44 @@ interface EventDetailsProps {
   departments: string[];
   /** Что ещё показать внизу: связанные советы, вклад в индекс */
   footer?: ReactNode;
+}
+
+const ARTICLES_SHOWN = 6;
+
+/** Публикации, из которых собрано событие: в индексе они считаются один раз. */
+function Articles({ articles }: { articles: ArticleRef[] }) {
+  const rest = articles.length - ARTICLES_SHOWN;
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="text-body-sm text-gray-500">
+        Об этом {articles.length}{' '}
+        {plural(articles.length, ['публикация', 'публикации', 'публикаций'])}, в индексе событие
+        считается один раз
+      </h3>
+      <ul className="flex flex-col divide-y divide-white/8">
+        {articles.slice(0, ARTICLES_SHOWN).map((article) => (
+          <li key={`${article.publishedAt}-${article.title}`} className="flex flex-col gap-1 py-3">
+            {article.url ? (
+              <a
+                href={article.url}
+                target="_blank"
+                rel="noreferrer"
+                className="text-body-sm text-gray-300 hover:text-yellow"
+              >
+                {article.title}
+              </a>
+            ) : (
+              <span className="text-body-sm text-gray-300">{article.title}</span>
+            )}
+            <span className="text-caption text-gray-500">
+              {article.source}, {formatDay(article.publishedAt)}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {rest > 0 ? <p className="text-caption text-gray-500">И ещё {rest}</p> : null}
+    </section>
+  );
 }
 
 /** Полная карточка события: что случилось, оценка и объяснение, кого касается, кто оценил. */
@@ -31,11 +69,6 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
           </span>
           <span>{event.geo?.place ?? SCOPE_LABELS[event.scope]}</span>
         </p>
-        {event.isDemo ? (
-          <Badge status="muted" dot={false} className="self-start">
-            Моковые данные
-          </Badge>
-        ) : null}
         <h2 className="text-h3 text-balance text-white">{event.title}</h2>
         <p className="text-body text-gray-300">{event.text}</p>
         {event.source.url ? (
@@ -90,6 +123,8 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
           .join(', ')}
         . Уверенность {formatPercent(event.assessment.confidence)}
       </section>
+
+      {event.articles ? <Articles articles={event.articles} /> : null}
 
       {footer}
     </article>

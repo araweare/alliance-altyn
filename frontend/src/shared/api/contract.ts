@@ -1,9 +1,9 @@
 /**
  * Контракт между фронтом и бэкендом.
  *
- * Бэкенд (слой «Выход» после сбора и обработки) отдаёт данные в этом формате по эндпоинтам из ENDPOINTS.
- * Фронт работает на бэкенде, если GET /api/health ответил OK, иначе на моках (shared/api/mock)
- * с теми же типами. Даты — строки ISO 8601.
+ * Бэкенд (pipeline/src/server.ts) отдаёт данные в этом формате по эндпоинтам из ENDPOINTS.
+ * Фронт работает на бэкенде, если GET /api/health ответил OK, иначе на снимке настоящих данных
+ * (shared/api/snapshot) с теми же типами. Даты — строки ISO 8601.
  */
 
 // ─── Справочники (Приложения 1 и 2 кейса) ───────────────────────────────────
@@ -65,6 +65,14 @@ export interface EventGeo {
   place: string;
 }
 
+/** Одна публикация внутри события */
+export interface ArticleRef {
+  title: string;
+  source: string;
+  url?: string;
+  publishedAt: string;
+}
+
 export interface NewsEvent {
   id: string;
   title: string;
@@ -81,8 +89,8 @@ export interface NewsEvent {
   explanation: string;
   departments: DepartmentId[];
   assessment: Assessment;
-  /** Придуманное событие из моков фронта, в интерфейсе с пометкой «Моковые данные». Бэкенд не присылает */
-  isDemo?: boolean;
+  /** Все публикации об этом событии, свежие первыми; есть, если их больше одной */
+  articles?: ArticleRef[];
 }
 
 // ─── Индекс (Уровень 2) ─────────────────────────────────────────────────────
@@ -94,6 +102,10 @@ export interface IndexPoint {
   at: string;
   /** −5 … +5 */
   value: number;
+  /** Сумма положительных ΔI: сколько пунктов дают возможности */
+  positive?: number;
+  /** Сумма отрицательных ΔI: сколько пунктов отнимают риски */
+  negative?: number;
 }
 
 export interface IndexContribution {
@@ -101,8 +113,13 @@ export interface IndexContribution {
   /** id события или показателя */
   refId: string;
   label: string;
-  /** Вклад с учётом веса и затухания, в пунктах шкалы; сумма вкладов = value */
+  /**
+   * ΔI: насколько индекс был бы другим без этого события, в пунктах шкалы. Индекс насыщается
+   * к ±5, поэтому сумма ΔI не равна value.
+   */
   delta: number;
+  /** Сколько публикаций в событии */
+  articles?: number;
 }
 
 export interface ImpactIndexSnapshot {
@@ -116,6 +133,19 @@ export interface ImpactIndexSnapshot {
   contributions: IndexContribution[];
 }
 
+/** Индекс одного подразделения: та же формула, но только по событиям, которые его касаются */
+export interface DepartmentIndex {
+  department: DepartmentId;
+  value: number;
+  change24h: number;
+  positive: number;
+  negative: number;
+  /** Сколько событий влияет сейчас */
+  events: number;
+  /** Событие с самым большим вкладом */
+  top?: { refId: string; label: string; delta: number };
+}
+
 // ─── Внешние показатели ─────────────────────────────────────────────────────
 
 export interface ExternalIndicator {
@@ -124,12 +154,15 @@ export interface ExternalIndicator {
   /** «$/унц.», «сом/г», «°C» */
   unit: string;
   value: number;
+  /** Значение 7 дней назад: с ним же показатель сравнивает индекс */
   previousValue: number;
   updatedAt: string;
   /** Вклад в индекс, в пунктах шкалы */
   contribution: number;
   /** Каких подразделений касается */
   departments: DepartmentId[];
+  /** Откуда берём значение */
+  source?: string;
   history: IndexPoint[];
 }
 
@@ -183,6 +216,8 @@ export interface PipelineStatus {
   /** Подготовлено советов */
   recommendations: number;
   llmAvailable: boolean;
+  /** Наша модель оценки: готова, загружается или недоступна (тогда работают одни правила) */
+  model?: 'ready' | 'loading' | 'unavailable';
   sources: PipelineSource[];
 }
 
@@ -217,19 +252,45 @@ export interface AssessRequest {
 /** Почему новость оценила не LLM: закончился бесплатный лимит, модель не ответила, ключ не задан */
 export type AssessFallback = 'quota' | 'unavailable' | 'not-configured';
 
+/** Что новость делает с индексом: один и тот же момент с ней и без неё */
+export interface AssessFlow {
+  /** Нет, если новость не сохранена: сайт работает на снимке, без сервера */
+  articleId?: number;
+  /** 0 … 1, с 0,3 новость входит в индекс */
+  relevant?: number;
+  index: { before: number; after: number };
+  /** Только подразделения, чей индекс изменился, сильнее всего затронутые первыми */
+  departments: { department: DepartmentId; before: number; after: number }[];
+  cluster?: {
+    id: string;
+    /** duplicate — перепечатка; story — продолжение истории; new — новое событие */
+    joined: 'duplicate' | 'story' | 'new';
+    /** Заголовок события, к которому присоединилась новость */
+    title?: string;
+    articles: number;
+    /** Новость закрыла событие, его вклад быстро гаснет */
+    isClosed: boolean;
+  };
+}
+
 /** Ответ на «новость на вход»: оценённое событие и, если LLM не сработала, причина */
 export interface AssessResult extends NewsEvent {
   fallback?: AssessFallback;
+  /** Как новость меняет индекс */
+  flow?: AssessFlow;
 }
 
 export interface ApiClient {
   getIndex(query: IndexQuery): Promise<ImpactIndexSnapshot>;
+  getDepartments(): Promise<DepartmentIndex[]>;
   getEvents(query: EventsQuery): Promise<NewsEvent[]>;
   getEvent(id: string): Promise<NewsEvent>;
   getIndicators(): Promise<ExternalIndicator[]>;
   getRecommendations(query?: RecommendationsQuery): Promise<Recommendation[]>;
   getPipelineStatus(): Promise<PipelineStatus>;
   assess(request: AssessRequest): Promise<AssessResult>;
+  /** Убрать введённую новость из индекса */
+  removeAssessed(articleId: number): Promise<void>;
 }
 
 /** HTTP-эндпоинты бэкенда */
@@ -238,6 +299,8 @@ export const ENDPOINTS = {
   health: '/api/health',
   /** GET ?period=7d|30d&department=… → ImpactIndexSnapshot */
   index: '/api/index',
+  /** GET → DepartmentIndex[]: индекс каждого подразделения */
+  departments: '/api/departments',
   /** GET ?period=…&category=…&department=… → NewsEvent[] */
   events: '/api/events',
   /** GET → NewsEvent */
@@ -250,4 +313,6 @@ export const ENDPOINTS = {
   pipeline: '/api/pipeline/status',
   /** POST AssessRequest → AssessResult */
   assess: '/api/assess',
+  /** DELETE: убрать введённую новость, индекс пересчитается */
+  assessed: (articleId: number) => `/api/assess/${articleId}`,
 } as const;

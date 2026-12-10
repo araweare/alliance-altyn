@@ -11,15 +11,13 @@ export function formatIndicatorValue(indicator: ExternalIndicator) {
 }
 
 /**
- * Изменение к прошлому значению. Для температуры проценты бессмысленны (от −9 до −14 — это не «−55%»),
- * поэтому показываем градусы; для остального — проценты.
+ * Изменение за неделю. Проценты понятны для цен. Для снега и температуры показываем разницу:
+ * с 10 до 1,5 см — это «−8,5 см», а не «−85%».
  */
-export function formatIndicatorChange(indicator: ExternalIndicator) {
-  const change = indicator.value - indicator.previousValue;
-  if (indicator.unit.includes('°') || !indicator.previousValue) {
-    return `${formatScore(change, { digits: 0 })} ${indicator.unit}`;
-  }
-  return `${formatScore((change / Math.abs(indicator.previousValue)) * 100, { digits: 1 })}%`;
+export function formatIndicatorChange({ value, previousValue, unit }: ExternalIndicator) {
+  const change = value - previousValue;
+  if (/°|^см$/.test(unit) || !previousValue) return `${formatScore(change)} ${unit}`;
+  return `${formatScore((change / Math.abs(previousValue)) * 100)}%`;
 }
 
 /** Цвет — по вкладу в индекс, а не по направлению: рост цены топлива — минус для компании. */

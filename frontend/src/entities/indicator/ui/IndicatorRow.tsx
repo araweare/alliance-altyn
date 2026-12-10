@@ -35,7 +35,7 @@ export function IndicatorRow({
             'flex-none text-right font-number text-body-sm tabular-nums',
             tone === 'avariya' ? 'text-avariya' : tone === 'norma' ? 'text-norma' : 'text-gray-500',
           )}
-          title="Изменение к прошлому значению"
+          title="Изменение за 7 дней"
         >
           {formatIndicatorChange(indicator)}
         </span>

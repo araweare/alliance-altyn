@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, FileUp, Link2 } from 'lucide-react';
-import { useId, useRef, type FormEvent } from 'react';
+import { useId, useRef, type FormEvent, type KeyboardEvent } from 'react';
 
 import { cn } from '@/shared/lib';
 import { Button } from '@/shared/ui';
@@ -16,11 +16,11 @@ interface NewsIntakeProps {
   onProblem: (problem: string | null) => void;
   onSubmit: (submission: NewsSubmission) => void;
   onFile: (file: File) => void;
-  /** Курсор в поле ссылки: сцена собирает звено цепи */
+  /** Курсор в поле: сцена собирает звено цепи */
   onFocusChange: (focused: boolean) => void;
 }
 
-/** Куда приносят новость: ссылка в поле или файл. Файл можно и просто бросить на страницу. */
+/** Куда приносят новость: текст или ссылка в поле либо файл. Файл можно и просто бросить на страницу. */
 export function NewsIntake({
   value,
   onValueChange,
@@ -40,10 +40,17 @@ export function NewsIntake({
     else {
       onProblem(
         value.trim()
-          ? 'Это не похоже на ссылку. Вставьте адрес страницы целиком.'
-          : 'Вставьте ссылку на новость или выберите файл.',
+          ? 'Слишком коротко для оценки. Вставьте заголовок целиком, текст новости или ссылку.'
+          : 'Вставьте текст новости, ссылку на неё или выберите файл.',
       );
     }
+  };
+
+  // Enter отправляет, как в строке поиска; новая строка — через Shift
+  const submitOnEnter = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
   };
 
   return (
@@ -56,14 +63,14 @@ export function NewsIntake({
           problem ? 'border-avariya' : 'border-white/12 focus-within:border-orange',
         )}
       >
-        <label className="flex h-14 min-w-0 flex-1 basis-full items-center gap-3 pr-2 pl-4 sm:basis-0">
+        <label className="flex min-h-14 min-w-0 flex-1 basis-full items-center gap-3 pr-2 pl-4 sm:basis-0">
           <Link2 aria-hidden className="size-5 flex-none text-orange" />
-          <span className="sr-only">Ссылка на новость</span>
-          <input
-            type="text"
-            inputMode="url"
+          <span className="sr-only">Текст новости или ссылка на неё</span>
+          <textarea
+            rows={1}
             autoComplete="off"
             spellCheck={false}
+            onKeyDown={submitOnEnter}
             value={value}
             onChange={(event) => {
               onValueChange(event.target.value);
@@ -71,10 +78,10 @@ export function NewsIntake({
             }}
             onFocus={() => onFocusChange(true)}
             onBlur={() => onFocusChange(false)}
-            placeholder="Вставьте ссылку на новость"
+            placeholder="Вставьте текст новости или ссылку"
             aria-invalid={Boolean(problem)}
             aria-describedby={problem ? problemId : undefined}
-            className="h-full w-full min-w-0 bg-transparent text-subtitle text-white outline-none placeholder:text-gray-500"
+            className="field-sizing-content max-h-40 w-full min-w-0 resize-none [scrollbar-width:thin] [scrollbar-color:var(--color-gray-600)_transparent] bg-transparent py-3 text-subtitle text-white outline-none placeholder:text-gray-500"
           />
         </label>
         <input

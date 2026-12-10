@@ -1,4 +1,5 @@
 import { CriticalEvents } from '@/widgets/critical-events';
+import { DepartmentIndexes } from '@/widgets/department-index';
 import { GoldIngot } from '@/widgets/gold-ingot';
 import { IndexChart } from '@/widgets/index-chart';
 import { IndexDrivers } from '@/widgets/index-drivers';
@@ -9,7 +10,7 @@ import { CrossCell, CrossGrid } from '@/shared/ui';
 
 /**
  * Обзор: за минуту ответить на вопросы руководителя —
- * какая обстановка, что делать сегодня, почему индекс такой и что случилось.
+ * какая обстановка, что делать сегодня, почему индекс такой, кого это касается и что случилось.
  */
 export function OverviewView() {
   return (
@@ -33,6 +34,9 @@ export function OverviewView() {
       </CrossCell>
       <CrossCell span={2}>
         <IndexDrivers />
+      </CrossCell>
+      <CrossCell span={6}>
+        <DepartmentIndexes />
       </CrossCell>
       <CrossCell span={4}>
         <CriticalEvents />

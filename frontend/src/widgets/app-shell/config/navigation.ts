@@ -52,7 +52,7 @@ export const NAVIGATION: NavItem[] = [
   {
     href: ROUTES.indicators,
     label: 'Показатели',
-    description: 'Золото, курс, топливо, вода и погода на перевалах',
+    description: 'Золото, курс, дизель и свежий снег на перевалах',
     icon: Activity,
     filters: ['department'],
   },
@@ -66,7 +66,7 @@ export const NAVIGATION: NavItem[] = [
   {
     href: ROUTES.check,
     label: 'Проверить новость',
-    description: 'Ссылка или файл на входе, влияние на компанию на выходе',
+    description: 'Текст, ссылка или файл на входе, влияние на компанию на выходе',
     icon: FileSearch,
     filters: [],
   },

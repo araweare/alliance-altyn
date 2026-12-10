@@ -26,24 +26,28 @@ export function TodayAdvice() {
   const department = useSelectedDepartment();
   const { data } = useQuery(recommendationQueries.list({ department }));
 
-  const urgent = (data ?? [])
-    .filter((r) => r.urgency !== 'week')
-    .sort(
-      (a, b) =>
-        RECOMMENDATION_URGENCY[a.urgency].order - RECOMMENDATION_URGENCY[b.urgency].order ||
-        b.confidence - a.confidence,
-    );
+  // Срочное вперёд; внутри одной срочности бэкенд уже поставил первым совет по самому влиятельному событию
+  const advice = (data ?? []).toSorted(
+    (a, b) => RECOMMENDATION_URGENCY[a.urgency].order - RECOMMENDATION_URGENCY[b.urgency].order,
+  );
+  const urgent = advice.filter((r) => r.urgency !== 'week').length;
 
   return (
     <div className="flex h-full flex-col">
-      <h2 className="text-h4 text-white">Что сделать сегодня</h2>
+      <h2 className="text-h4 text-white">
+        {data && !urgent ? 'Что сделать на этой неделе' : 'Что сделать сегодня'}
+      </h2>
       <p className="mt-1 text-body-sm text-gray-500">
-        {data ? `${urgent.length} из ${data.length} советов срочные` : 'Загружаем советы'}
+        {!data
+          ? 'Загружаем советы'
+          : urgent
+            ? `${urgent} из ${data.length} советов срочные`
+            : 'Срочных советов нет'}
       </p>
 
       <ol className="mt-6 flex flex-col">
         {data
-          ? urgent.slice(0, 4).map((r) => (
+          ? advice.slice(0, 4).map((r) => (
               <li key={r.id} className="border-t border-white/10 first:border-t-0">
                 <Link
                   href={`${ROUTES.advice}#${r.id}`}

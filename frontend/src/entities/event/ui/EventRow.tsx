@@ -1,8 +1,7 @@
 import { ExternalLink } from 'lucide-react';
 
 import type { NewsEvent } from '@/shared/api';
-import { cn, formatAgo } from '@/shared/lib';
-import { Badge } from '@/shared/ui';
+import { cn, formatAgo, plural } from '@/shared/lib';
 
 import { SCOPE_LABELS, topRisk } from '../lib/top-risk';
 import { ImpactScore } from './ImpactScore';
@@ -41,15 +40,16 @@ export function EventRow({ event, onOpen, compact = false, className }: EventRow
             <span>{event.source.name}</span>
             <span>{formatAgo(event.publishedAt)}</span>
             <span>{event.geo?.place ?? SCOPE_LABELS[event.scope]}</span>
+            {event.articles ? (
+              <span>
+                {event.articles.length}{' '}
+                {plural(event.articles.length, ['публикация', 'публикации', 'публикаций'])}
+              </span>
+            ) : null}
             {risk ? (
               <span className={risk.level >= 4 ? 'text-orange' : undefined}>
                 {risk.label} риск {risk.level}/5
               </span>
-            ) : null}
-            {event.isDemo ? (
-              <Badge status="muted" dot={false} className="h-5 px-2">
-                Моковые данные
-              </Badge>
             ) : null}
           </span>
         </span>

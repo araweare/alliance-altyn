@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import {
+  assessorStatus,
   PIPELINE_STAGES,
   pipelineQueries,
   SOURCE_STATUS_LABELS,
@@ -121,6 +122,7 @@ function Collect({ status }: { status: PipelineStatus }) {
 }
 
 function Process({ status }: { status: PipelineStatus }) {
+  const assessor = assessorStatus(status);
   return (
     <>
       <BigNumber
@@ -128,16 +130,12 @@ function Process({ status }: { status: PipelineStatus }) {
         caption={`${plural(status.relevant, ['касается', 'касаются', 'касаются'])} компании, оценено ${status.assessed}`}
       />
       <div className="mt-6 flex flex-wrap gap-2">
+        <Tag variant="muted">Своя модель</Tag>
         <Tag variant="muted">Правила</Tag>
-        <Tag variant="muted">Классификатор</Tag>
-        <Tag variant="muted">LLM</Tag>
+        <Tag variant="muted">Склейка повторов</Tag>
       </div>
       <div className="mt-auto pt-6">
-        {status.llmAvailable ? (
-          <Badge status="norma">LLM на связи</Badge>
-        ) : (
-          <Badge status="avariya">LLM недоступна, работают правила</Badge>
-        )}
+        <Badge status={assessor.isReady ? 'norma' : 'yellow'}>{assessor.label}</Badge>
       </div>
     </>
   );
@@ -151,9 +149,9 @@ function Output({ status }: { status: PipelineStatus }) {
         caption={plural(status.recommendations, ['совет', 'совета', 'советов'])}
       />
       <ul className="mt-6 flex flex-col gap-2 text-body-sm text-gray-400">
-        <li>Индекс и вклад каждого события</li>
+        <li>Индекс компании и подразделений</li>
         <li>Оценки событий с объяснением</li>
-        <li>Дайджест для руководства</li>
+        <li>Вклад каждого события и показателя</li>
       </ul>
     </>
   );

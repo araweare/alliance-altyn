@@ -4,3 +4,4 @@ package-lock.json
 public
 next-env.d.ts
 AGENTS.md
+src/shared/api/snapshot/data.json
