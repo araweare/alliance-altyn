@@ -6,10 +6,10 @@ import type {
   NewsEvent,
   RiskCategory,
   RiskLevel,
-} from '../contract';
-import { placeOf, type Place } from './places';
-import { NOISE, TOPICS, type Topic } from './topics';
-import { normalize } from './words';
+} from '../contract.ts';
+import { placeOf, type Place } from './places.ts';
+import { NOISE, TOPICS, type Topic } from './topics.ts';
+import { normalize } from './words.ts';
 
 /**
  * Оценка новости правилами — основа системы: работает без интернета и внешних моделей.
@@ -23,7 +23,7 @@ import { normalize } from './words';
 
 const LEAD_LENGTH = 400;
 
-interface Finding {
+export interface Finding {
   topic: Topic;
   impact: number;
   reason: string;
@@ -100,7 +100,8 @@ function explain(findings: Finding[], place: Place) {
   return isElsewhere ? `${text} Событие не в Таласской области, поэтому влияние слабее.` : text;
 }
 
-export function assessByRules(request: AssessRequest, now: number): NewsEvent {
+/** Темы, место и шум: то, из чего складывается оценка. Этим же пользуется пайплайн (pipeline/src/model.ts). */
+export function analyzeByRules(request: Pick<AssessRequest, 'title' | 'text'>) {
   const title = normalize(request.title);
   const lead = normalize(request.text).slice(0, LEAD_LENGTH);
   const place = placeOf(title, lead);
@@ -113,6 +114,11 @@ export function assessByRules(request: AssessRequest, now: number): NewsEvent {
       a.impact - b.impact ||
       Number(b.inTitle) - Number(a.inTitle),
   );
+  return { place, isNoise, findings };
+}
+
+export function assessByRules(request: AssessRequest, now: number): NewsEvent {
+  const { place, isNoise, findings } = analyzeByRules(request);
   const [main] = findings;
   const impact = (main?.impact ?? 0) as ImpactScore;
   const departments: DepartmentId[] = [...new Set(findings.flatMap((f) => f.topic.departments))];

@@ -4,9 +4,15 @@
   "type": "module",
   "private": true,
   "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON src/server.ts",
     "embed": "node src/embed.ts",
+    "label": "node src/label.ts",
     "cluster": "node src/cluster.ts",
+    "indicators": "node src/indicators.ts",
+    "calibrate": "node src/calibrate.ts",
     "index": "node src/index.ts",
+    "evaluate": "node src/evaluate.ts",
+    "export": "node src/export.ts",
     "typecheck": "tsc"
   },
   "dependencies": {
@@ -15,5 +21,8 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "typescript": "^7.0.2"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

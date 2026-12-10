@@ -1,4 +1,4 @@
-import { any } from './words';
+import { any } from './words.ts';
 
 /** local — Талас и дорога к руднику; region — другая область страны; home — страна в целом */
 export type Place = 'local' | 'region' | 'home' | 'foreign' | 'unknown';

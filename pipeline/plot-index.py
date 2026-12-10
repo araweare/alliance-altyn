@@ -11,7 +11,7 @@ db = sys.argv[1] if len(sys.argv) > 1 else '../news.db'
 out = sys.argv[2] if len(sys.argv) > 2 else '../index-deltas.png'
 
 ts, idx, pos, neg = [], [], [], []
-for t, v, c in sqlite3.connect(db).execute('SELECT ts, value, contributions FROM index_snapshot ORDER BY ts'):
+for t, v, c in sqlite3.connect(db).execute('SELECT ts, value, contributions FROM index_snapshot WHERE department IS NULL ORDER BY ts'):
     d = [x['delta'] for x in json.loads(c)]
     ts.append(datetime.fromisoformat(t.replace('Z', '+00:00')))
     idx.append(v)

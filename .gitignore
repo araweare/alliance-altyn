@@ -1,2 +1,4 @@
 .DS_Store
 node_modules/
+news.db-shm
+news.db-wal

@@ -1,6 +1,6 @@
-import type { DepartmentId, RiskCategory } from '../contract';
-import { LOCAL } from './places';
-import { any } from './words';
+import type { DepartmentId, RiskCategory } from '../contract.ts';
+import { LOCAL } from './places.ts';
+import { any } from './words.ts';
 
 /**
  * Темы, которые касаются рудника. Влияние указано для события в стране без уточнения места,
@@ -109,10 +109,18 @@ const MINE = any(
   ...['рудник*', 'шахт*', 'карьер', 'карьера', 'карьере', 'карьеров', 'карьерн*'],
   ...['хвостохранилищ*', 'дамб*'],
 );
+const OUR_NAMES = ['альянс алтын', 'джеру*', 'жеру*'];
+const COMPANY = any(...OUR_NAMES);
 const PEOPLE = any('жител*', 'сельчан*', 'местн* населен*', 'активист*', 'местн* сообществ*');
 const PROTEST = any(
   ...['протест*', 'митинг*', 'пожалов*', 'жалоб*', 'жалу*', 'требу*', 'против', 'перекры*'],
   ...['остановить', 'недоволь*', 'возмущ*'],
+);
+
+const STRIKE = any('забастовк*', 'бастуют', 'бастовать', 'стачк*');
+const STRIKE_END = any(
+  ...['заверш*', 'окончен*', 'закончил*', 'отмен*', 'отложи*', 'прекратил* забастовк*'],
+  ...['прекращ* забастовк*'],
 );
 
 export const TOPICS: Topic[] = [
@@ -272,6 +280,22 @@ export const TOPICS: Topic[] = [
       },
       { when: any('график*', 'улиц*', 'где'), impact: -1, reason: 'это плановые отключения' },
       { impact: -3, reason: 'перебои с электричеством грозят остановкой фабрики' },
+    ],
+  },
+  {
+    // Станция питает всю энергосистему, поэтому авария в другой области бьёт по руднику так же
+    id: 'power-plant',
+    all: [
+      any('тэц', 'гэс', 'электростанц*', 'энергосистем*'),
+      any('авари*', 'вышел из строя', 'вышла из строя', 'вышли из строя', 'блэкаут*', 'взрыв*'),
+    ],
+    category: 'technological',
+    also: 'economic',
+    departments: ['energy', 'plant'],
+    reach: 'country',
+    variants: [
+      { when: RELIEF, impact: 1, reason: 'работу станции восстанавливают' },
+      { impact: -3, reason: 'авария в энергосистеме грозит остановкой фабрики' },
     ],
   },
   {
@@ -695,6 +719,8 @@ export const TOPICS: Topic[] = [
         ...['регулирован*', 'госпроверк*', 'упрост*'],
       ),
     ],
+    // Закон о налогах для недропользователей — тема mining-tax, она знает, выросли они или снизились
+    not: any('налог*', 'роялти', 'отчислен*', 'сверхдоход*'),
     category: 'political',
     also: 'economic',
     departments: ['gr-pr', 'finance', 'ecology', 'management'],
@@ -712,13 +738,16 @@ export const TOPICS: Topic[] = [
         ...['национализ*', 'отозва* лиценз*', 'отзыв* лиценз*', 'лиши* лиценз*'],
         ...['внешн* управлен*', 'расторг* соглашен*'],
       ),
-      any('золот*', 'рудник*', 'месторожден*', 'недр*', 'горн*', 'кумтор*'),
+      any('золот*', 'рудник*', 'месторожден*', 'недр*', 'горн*', 'кумтор*', ...OUR_NAMES),
     ],
     category: 'political',
     also: 'economic',
     departments: ['management', 'gr-pr', 'finance'],
     reach: 'country',
-    variants: [{ impact: -4, reason: 'под вопросом право компаний на добычу' }],
+    variants: [
+      { when: COMPANY, impact: -5, reason: 'под вопросом наша лицензия на добычу' },
+      { impact: -4, reason: 'под вопросом право компаний на добычу' },
+    ],
   },
   {
     id: 'agency',
@@ -775,7 +804,13 @@ export const TOPICS: Topic[] = [
   },
   {
     id: 'gold-trade',
-    all: [GOLD, any('экспорт*', 'вывоз*', 'ввоз*', 'происхожден*', 'санкци*', 'аффинаж*')],
+    all: [
+      GOLD,
+      any(
+        ...['экспорт*', 'вывоз*', 'ввоз*', 'происхожден*', 'санкци*', 'аффинаж*'],
+        ...['обязательн* продаж*', 'обязали продавать', 'обязат* продавать'],
+      ),
+    ],
     not: any('госдум*'),
     category: 'political',
     also: 'economic',
@@ -870,8 +905,34 @@ export const TOPICS: Topic[] = [
     ],
   },
   {
+    id: 'strike',
+    all: [STRIKE],
+    not: STRIKE_END,
+    category: 'social',
+    also: 'economic',
+    departments: ['hr', 'management', 'mine'],
+    reach: 'place',
+    variants: [
+      {
+        when: any(...OUR_NAMES, 'рудник*', 'горняк*', 'шахтер*', 'золотодобы*', 'горнодобы*'),
+        impact: -4,
+        reason: 'забастовка может остановить добычу',
+      },
+      { impact: -2, reason: 'забастовка нарушает поставки и работу подрядчиков' },
+    ],
+  },
+  {
+    id: 'strike-end',
+    all: [STRIKE, STRIKE_END],
+    category: 'social',
+    also: 'economic',
+    departments: ['hr', 'management'],
+    reach: 'place',
+    variants: [{ impact: 1, reason: 'работа после забастовки возобновляется' }],
+  },
+  {
     id: 'labour',
-    all: [any('профсоюз*', 'забастовк*', 'вахтов* надбавк*', 'услови* труда')],
+    all: [any('профсоюз*', 'вахтов* надбавк*', 'услови* труда')],
     category: 'social',
     also: 'economic',
     departments: ['hr', 'finance'],
@@ -955,14 +1016,24 @@ export const TOPICS: Topic[] = [
   {
     id: 'ecology',
     all: [
-      any('загрязн*', 'мутн* вод*', 'эконарушен*', 'экологическ* ущерб*', 'отрав*', 'разлив*'),
-      any('талас*', 'рудник*', 'горнодобы*', 'золот*', 'хвостохранилищ*'),
+      any(
+        ...['загрязн*', 'мутн* вод*', 'эконарушен*', 'экологическ* ущерб*', 'отрав*', 'разлив*'],
+        ...['цианид*', 'ртут*', 'токсичн*', 'ядовит*', 'превышен* норм*', 'вредн* вещест*'],
+      ),
+      any('талас*', 'рудник*', 'горнодобы*', 'золот*', 'хвостохранилищ*', ...OUR_NAMES),
     ],
     category: 'social',
     also: 'natural',
     departments: ['ecology', 'gr-pr', 'management'],
     reach: 'place',
-    variants: [{ impact: -2, reason: 'претензии по экологии могут предъявить и руднику' }],
+    variants: [
+      {
+        when: COMPANY,
+        impact: -3,
+        reason: 'за вред природе рудник могут оштрафовать и остановить',
+      },
+      { impact: -2, reason: 'претензии по экологии могут предъявить и руднику' },
+    ],
   },
   {
     id: 'theft',
@@ -989,7 +1060,10 @@ export const TOPICS: Topic[] = [
     also: 'social',
     departments: ['safety', 'mine', 'geotech'],
     reach: 'country',
-    variants: [{ impact: -3, reason: 'после аварии на руднике возможны проверки по всей отрасли' }],
+    variants: [
+      { when: COMPANY, impact: -5, reason: 'авария на нашем руднике может остановить работу' },
+      { impact: -3, reason: 'после аварии на руднике возможны проверки по всей отрасли' },
+    ],
   },
   {
     id: 'industry',
@@ -1003,8 +1077,46 @@ export const TOPICS: Topic[] = [
     variants: [{ impact: 0, reason: 'новость о горной отрасли, прямого влияния не видно' }],
   },
   {
+    id: 'company-claims',
+    all: [
+      COMPANY,
+      any(
+        ...['штраф*', 'оштраф*', 'иск', 'иски', 'суд', 'суда', 'судебн*', 'уголовн*', 'претенз*'],
+        ...['нарушен*', 'выявил*', 'предписан*', 'проверк*', 'проверит', 'проверят'],
+      ),
+    ],
+    not: any('нарушений не', 'не выявил*', 'не нашл*', 'не обнаруж*', 'выиграл*'),
+    category: 'political',
+    also: 'economic',
+    departments: ['management', 'gr-pr', 'finance', 'safety'],
+    reach: 'world',
+    variants: [
+      { impact: -3, reason: 'претензии к нашей компании грозят штрафом и остановкой работ' },
+    ],
+  },
+  {
+    id: 'company-output',
+    all: [COMPANY],
+    category: 'economic',
+    also: 'technological',
+    departments: ['mine', 'plant', 'finance', 'management'],
+    reach: 'world',
+    variants: [
+      {
+        when: any('останов* работ*', 'остановил* добыч*', 'работ* останов*', 'приостанов* работ*'),
+        impact: -5,
+        reason: 'остановка рудника сразу бьёт по выручке',
+      },
+      {
+        when: any('увелич* добыч*', 'нарасти* добыч*', 'рост* добыч*', 'увелич* производств*'),
+        impact: 2,
+        reason: 'добыча компании растёт',
+      },
+    ],
+  },
+  {
     id: 'company',
-    all: [any('альянс алтын', 'джеру*', 'жеру*')],
+    all: [COMPANY],
     category: 'social',
     departments: ['gr-pr', 'management'],
     reach: 'world',
