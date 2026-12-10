@@ -258,6 +258,8 @@ export interface AssessFlow {
   articleId?: number;
   /** 0 … 1, с 0,3 новость входит в индекс */
   relevant?: number;
+  /** Сколько полных дней прошло с публикации: вклад новости за это время ослаб */
+  ageDays: number;
   index: { before: number; after: number };
   /** Только подразделения, чей индекс изменился, сильнее всего затронутые первыми */
   departments: { department: DepartmentId; before: number; after: number }[];

@@ -203,7 +203,7 @@ export function flowView(s: State, id: number, joined: 'duplicate' | 'story' | '
   const members = a.cluster_id === null ? [] : s.clusters.get(a.cluster_id)!;
   const pair = (d?: string) => ({ before: round(snapshot(before, K, d).value), after: round(snapshot(now, K, d).value) });
   return {
-    articleId: id, relevant: a.relevant, index: pair(),
+    articleId: id, relevant: a.relevant, ageDays: Math.max(0, Math.floor((s.until - a.t) / DAY)), index: pair(),
     departments: DEPARTMENTS.map(d => ({ department: toSite(d), ...pair(d) })).filter(d => d.before !== d.after)
       .sort((x, y) => Math.abs(y.after - y.before) - Math.abs(x.after - x.before)),
     ...(members.length && joined && {

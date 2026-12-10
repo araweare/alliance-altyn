@@ -20,7 +20,10 @@ export function useAssessNews(minDuration: number) {
     mutationFn: async (source: NewsSubmission): Promise<AssessResult> => {
       const started = performance.now();
       const request = await readSubmission(source);
-      const event = await api.assess({ ...request, publishedAt: new Date().toISOString() });
+      const event = await api.assess({
+        ...request,
+        publishedAt: request.publishedAt ?? new Date().toISOString(),
+      });
       await wait(Math.max(0, minDuration - (performance.now() - started)));
       return event;
     },

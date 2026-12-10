@@ -8,6 +8,7 @@ import {
   fileProblem,
   NewsIntake,
   useAssessNews,
+  useIntakeDraft,
   type NewsSubmission,
 } from '@/features/assess-news';
 import { BRAND_MOTION } from '@/shared/config';
@@ -119,7 +120,7 @@ export function NewsAssay() {
   const webgl = useWebGL();
   const [ready, setReady] = useState(false);
 
-  const [input, setInput] = useState('');
+  const draft = useIntakeDraft();
   const [problem, setProblem] = useState<string | null>(null);
   const [focused, setFocused] = useState(false);
 
@@ -161,14 +162,14 @@ export function NewsAssay() {
 
   const impact = event?.impact ?? null;
   const articleId = event?.flow?.articleId;
-  const linking = focused || input.trim().length > 0;
+  const linking = focused || !draft.isEmpty;
   const scene = useMemo<AssaySceneState>(
     () => ({ phase, linking, dragging, impact }),
     [phase, linking, dragging, impact],
   );
 
   const startOver = () => {
-    setInput('');
+    draft.clear();
     reset();
   };
 
@@ -182,7 +183,7 @@ export function NewsAssay() {
           // На узком экране результат идёт следом, поэтому сцену укорачиваем и он виден сразу
           phase === 'done' && !wide
             ? 'min-h-[60dvh]'
-            : 'min-h-[calc(100dvh-11.4rem)] lg:h-[calc(100dvh-5.4rem)] lg:min-h-150',
+            : 'min-h-[calc(100dvh-11.4rem)] lg:min-h-[max(calc(100dvh-5.4rem),37.5rem)]',
         )}
       >
         <StageGrid frame={FRAMES[layout][phase]} />
@@ -225,21 +226,33 @@ export function NewsAssay() {
           )}
         />
 
-        <div className="pointer-events-none relative max-w-md" aria-live="polite">
+        <div
+          className={cn(
+            'pointer-events-none relative',
+            phase === 'idle' && draft.mode === 'manual' ? 'max-w-lg' : 'max-w-md',
+          )}
+          aria-live="polite"
+        >
           <AnimatePresence mode="wait" initial={false}>
             {phase === 'idle' ? (
               <motion.div
-                key={dragging ? 'drop' : 'idle'}
+                key={dragging ? 'drop' : draft.mode}
                 {...fade()}
                 className="flex flex-col gap-5"
               >
                 <h2 className="text-h2 text-balance text-white lg:text-display-1">
-                  {dragging ? 'Отпустите файл над карьером' : 'Бросьте сюда новость'}
+                  {dragging
+                    ? 'Отпустите файл над карьером'
+                    : draft.mode === 'manual'
+                      ? 'Опишите новость'
+                      : 'Бросьте сюда новость'}
                 </h2>
                 <p className="max-w-sm text-body text-gray-300 max-md:sr-only lg:text-subtitle">
                   {dragging
                     ? 'Разбор начнётся сразу.'
-                    : 'Подойдёт текст, ссылка или файл. Система найдёт риски и посчитает, как новость сдвинет индекс.'}
+                    : draft.mode === 'manual'
+                      ? 'Обязателен только заголовок. Дата важна: чем старше новость, тем слабее она влияет на индекс.'
+                      : 'Подойдёт текст, ссылка или файл. Система найдёт риски и посчитает, как новость сдвинет индекс.'}
                 </p>
               </motion.div>
             ) : phase === 'processing' ? (
@@ -259,13 +272,12 @@ export function NewsAssay() {
           </AnimatePresence>
         </div>
 
-        <div className="relative mt-auto w-full max-w-3xl self-center">
+        <div className="relative mt-auto w-full max-w-3xl self-center pt-6">
           <AnimatePresence mode="wait" initial={false}>
             {phase === 'idle' ? (
               <motion.div key="intake" {...fade()}>
                 <NewsIntake
-                  value={input}
-                  onValueChange={setInput}
+                  draft={draft}
                   problem={problem ?? failure}
                   onProblem={setProblem}
                   onSubmit={send}

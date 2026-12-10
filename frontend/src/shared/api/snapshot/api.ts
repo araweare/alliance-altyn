@@ -75,7 +75,7 @@ export function createSnapshotApi(): ApiClient {
 
     async assess(request) {
       const [event, data] = await Promise.all([assess(request), loadSnapshot()]);
-      return { ...event, flow: estimateFlow(event, data) };
+      return { ...event, flow: estimateFlow(event, data, Date.now()) };
     },
 
     async removeAssessed() {

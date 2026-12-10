@@ -11,6 +11,10 @@ const WEIGHTS: Record<RiskCategory, number> = {
 };
 const PROXIMITY = { local: 0.9, national: 0.7, global: 0.5 } as const;
 
+const DAY = 86_400_000;
+/** Среднее по видам событий: какого вида новость, правила не говорят */
+const HALF_LIFE_DAYS = 7;
+
 function contributionOf(event: NewsEvent) {
   const entries = Object.entries(event.risks) as [RiskCategory, number][];
   const total = entries.reduce((sum, [, level]) => sum + level, 0);
@@ -26,8 +30,9 @@ const round = (value: number) => Math.round(value * 100) / 100;
  * Что было бы с индексом, если бы новость вошла в него новым событием. Сервера нет, поэтому
  * новость не сохраняется и не склеивается с похожими.
  */
-export function estimateFlow(event: NewsEvent, data: SnapshotData): AssessFlow {
-  const contribution = contributionOf(event);
+export function estimateFlow(event: NewsEvent, data: SnapshotData, now: number): AssessFlow {
+  const age = Math.max(0, now - Date.parse(event.publishedAt)) / DAY;
+  const contribution = contributionOf(event) * 0.5 ** (age / HALF_LIFE_DAYS);
   // I = 5·tanh(S/K), значит S/K = atanh(I/5)
   const shift = (before: number) => ({
     before,
@@ -38,5 +43,5 @@ export function estimateFlow(event: NewsEvent, data: SnapshotData): AssessFlow {
     .map((d) => ({ department: d.department, ...shift(d.value) }))
     .filter((d) => d.before !== d.after)
     .sort((a, b) => Math.abs(b.after - b.before) - Math.abs(a.after - a.before));
-  return { index: shift(data.index.company.value), departments };
+  return { ageDays: Math.floor(age), index: shift(data.index.company.value), departments };
 }

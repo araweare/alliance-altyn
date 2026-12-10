@@ -23,6 +23,7 @@ const COLLECT = process.env.COLLECT !== '0';
 const STALE_MS = 5 * 60_000; // recompute the decay at least every 5 minutes
 const UPDATE_MS = 30 * 60_000; // news and indicators
 const MAX_BODY = 200_000;
+const MAX_AGE_MS = 30 * 24 * 3600e3; // of a typed news item: the site shows the index for 30 days
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const log = (text: string) => console.log(`${new Date().toTimeString().slice(0, 8)} ${text}`);
@@ -93,7 +94,9 @@ async function refreshIndicators() {
 
 /** The same crawler that has built the dataset, pointed at the working copy. */
 function crawl(): Promise<void> {
-  const from = new Date(Math.max(...[...state.articles.values()].map(a => a.t)) + 6 * 3600e3).toISOString().slice(0, 10);
+  // without news typed in by hand: they are dated «now» and would hide the articles published before them
+  const { last } = db.prepare("SELECT max(published_at) last FROM article WHERE url NOT LIKE 'manual:%'").get() as { last: string };
+  const from = new Date(Date.parse(last) + 6 * 3600e3).toISOString().slice(0, 10);
   return new Promise(resolve => {
     const child = spawn(process.execPath, [path('../../dataset-builder/src/main.ts'), from, work], { env: { ...process.env, NODE_NO_WARNINGS: '1' } });
     const errors: string[] = [];
@@ -138,6 +141,7 @@ function readAssess(body: unknown): Required<Pick<AssessRequest, 'title' | 'text
   const clean = text.trim().slice(0, 20_000);
   const head = typeof title === 'string' && title.trim() ? title.trim() : clean.split(/(?<=[.!?])\s|\n/)[0];
   const at = typeof publishedAt === 'string' ? Date.parse(publishedAt) : NaN;
+  if (at < Date.now() - MAX_AGE_MS) throw new BadRequest('Индекс считается за последние 30 дней, эта новость старше');
   return {
     title: head.slice(0, 500), text: clean, at: Number.isNaN(at) ? Date.now() : Math.min(at, Date.now()),
     source: typeof source === 'string' && source.trim() ? source.trim().slice(0, 200) : 'Введено вручную',

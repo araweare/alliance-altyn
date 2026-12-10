@@ -53,7 +53,12 @@ export function AssayFlow({ flow }: { flow: AssessFlow }) {
           </span>
           {change ? <ScoreDelta value={change} className="text-h4" /> : null}
         </p>
-        <p className="text-body-sm text-gray-300">{explain(flow)}</p>
+        <p className="text-body-sm text-gray-300">
+          {explain(flow)}
+          {flow.ageDays && index.before !== index.after
+            ? ` С публикации ${plural(flow.ageDays, ['прошёл', 'прошло', 'прошло'])} ${flow.ageDays} ${plural(flow.ageDays, ['день', 'дня', 'дней'])}, поэтому влияние уже ослабло.`
+            : null}
+        </p>
       </div>
 
       {departments.length ? (

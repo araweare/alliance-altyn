@@ -8,7 +8,9 @@ import { loadIndicators } from './indicators.ts';
 import { loadParams } from './params.ts';
 
 export function computeIndex(db: DatabaseSync, until: number): Moment[] {
-  return replay(byCluster(loadArticles(db, 'cluster_id IS NOT NULL')), loadIndicators(db), loadParams().lambda, until);
+  // news typed in by hand may be older than the dataset: the history still starts where the collected news start
+  const { first } = db.prepare("SELECT min(published_at) first FROM article WHERE cluster_id IS NOT NULL AND url NOT LIKE 'manual:%'").get() as { first: string };
+  return replay(byCluster(loadArticles(db, 'cluster_id IS NOT NULL')), loadIndicators(db), loadParams().lambda, until, Date.parse(first));
 }
 
 export function saveSnapshots(db: DatabaseSync, moments: Moment[]) {

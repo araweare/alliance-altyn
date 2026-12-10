@@ -217,9 +217,9 @@ export function byCluster(articles: Article[]): Map<number, Article[]> {
   return map;
 }
 
-/** Every full hour from the first clustered article to `until`, plus `until` itself. */
-export function replay(clusters: Map<number, Article[]>, indicators: Indicator[], lambda: number, until: number): Moment[] {
-  const first = Math.min(...[...clusters.values()].map(m => m[0].t));
+/** Every full hour from `first` (by default the first clustered article) to `until`, plus `until` itself. */
+export function replay(clusters: Map<number, Article[]>, indicators: Indicator[], lambda: number, until: number,
+  first = Math.min(...[...clusters.values()].map(m => m[0].t))): Moment[] {
   const moments: Moment[] = [];
   for (let t = Math.ceil(first / HOUR) * HOUR; t < until; t += HOUR)
     moments.push({ t, parts: partsAt(clusters, indicators, lambda, t) });

@@ -13,7 +13,10 @@ function readRequest(body: unknown): AssessRequest | null {
     title: title.trim().slice(0, 500),
     text: text.trim().slice(0, MAX_TEXT),
     source: typeof source === 'string' && source.trim() ? source.trim().slice(0, 200) : undefined,
-    publishedAt: typeof publishedAt === 'string' ? publishedAt : undefined,
+    publishedAt:
+      typeof publishedAt === 'string' && !Number.isNaN(Date.parse(publishedAt))
+        ? publishedAt
+        : undefined,
   };
 }
 
