@@ -5,7 +5,6 @@ import { useQuery } from '@tanstack/react-query';
 import { DEPARTMENTS_BY_ID } from '@/entities/department';
 import { eventQueries } from '@/entities/event';
 import {
-  RECOMMENDATION_URGENCY,
   RecommendationCard,
   recommendationQueries,
   type Recommendation,
@@ -56,9 +55,8 @@ export function AdviceBoard() {
   return (
     <div className="flex flex-col gap-20">
       {GROUPS.map(({ urgency, title }) => {
-        const items = data
-          .filter((r) => r.urgency === urgency)
-          .sort((a, b) => b.confidence - a.confidence);
+        // Внутри срочности сервер уже поставил первым совет по самому влиятельному событию
+        const items = data.filter((r) => r.urgency === urgency);
         if (!items.length) return null;
         return (
           <section key={urgency} aria-label={title}>
@@ -87,12 +85,9 @@ export function AdviceBoard() {
           </section>
         );
       })}
-      <p className="text-caption text-gray-500">
-        Срочность:{' '}
-        {Object.values(RECOMMENDATION_URGENCY)
-          .map((u) => u.label.toLowerCase())
-          .join(', ')}
-        . Советы от LLM проверяйте по событиям-основаниям.
+      <p className="max-w-2xl text-caption text-gray-500">
+        Советы система составляет сама: для каждой темы новостей есть правило, что делать на руднике
+        и кто за это отвечает. Перед решением откройте события-основания.
       </p>
     </div>
   );

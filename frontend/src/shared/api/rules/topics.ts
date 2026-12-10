@@ -22,7 +22,13 @@ export interface Topic {
    */
   reach: 'place' | 'country' | 'world';
   /** Что именно происходит. Берём вариант, слово которого стоит раньше; без `when` — остальное. */
-  variants: { when?: RegExp; impact: number; reason: string }[];
+  variants: {
+    when?: RegExp;
+    impact: number;
+    reason: string;
+    /** Особый случай темы, для которого нужен другой совет (pipeline/src/advice.ts) */
+    tag?: string;
+  }[];
 }
 
 // ─── Что происходит ─────────────────────────────────────────────────────────
@@ -139,7 +145,7 @@ export const TOPICS: Topic[] = [
     reach: 'place',
     variants: [
       { when: RELIEF, impact: 1, reason: 'последствия стихии устраняют' },
-      { when: CLOSED, impact: -3, reason: 'стихия перекрывает дорогу' },
+      { when: CLOSED, impact: -3, reason: 'стихия перекрывает дорогу', tag: 'closed' },
       { when: THREAT, impact: -2, reason: 'есть угроза схода селя, лавины или оползня' },
       { impact: -3, reason: 'сель, лавина или оползень могут перекрыть дорогу к руднику' },
     ],
@@ -211,7 +217,7 @@ export const TOPICS: Topic[] = [
     reach: 'place',
     variants: [
       { when: RELIEF, impact: 2, reason: 'дорога между Бишкеком и рудником надёжнее' },
-      { when: CLOSED, impact: -3, reason: 'закрыт путь между Бишкеком и рудником' },
+      { when: CLOSED, impact: -3, reason: 'закрыт путь между Бишкеком и рудником', tag: 'closed' },
       { when: any('свободн*'), impact: 1, reason: 'проезд между Бишкеком и рудником свободен' },
       {
         when: any('огранич*', 'затрудн*', 'гололед*', 'снег*', 'лавин*', 'предупред*'),
@@ -267,7 +273,12 @@ export const TOPICS: Topic[] = [
     departments: ['energy', 'plant'],
     reach: 'place',
     variants: [
-      { when: any('отмен*', 'снят*', 'восстанов*'), impact: 2, reason: 'ограничения снимают' },
+      {
+        when: any('отмен*', 'снят*', 'восстанов*'),
+        impact: 2,
+        reason: 'ограничения снимают',
+        tag: 'relief',
+      },
       {
         when: any('сократить', 'покрыть', 'преодоле*'),
         impact: 1,
@@ -278,11 +289,17 @@ export const TOPICS: Topic[] = [
         impact: -1,
         reason: 'нагрузка на энергосеть растёт',
       },
-      { when: any('график*', 'улиц*', 'где'), impact: -1, reason: 'это плановые отключения' },
+      {
+        when: any('график*', 'улиц*', 'где'),
+        impact: -1,
+        reason: 'это плановые отключения',
+        tag: 'planned',
+      },
       {
         when: any('авари*', 'веерн*', 'блэкаут*', 'внезапн*', 'без света', 'обесточ*'),
         impact: -3,
         reason: 'перебои с электричеством грозят остановкой фабрики',
+        tag: 'outage',
       },
       // Дефицит и статистика отключений — давний фон, а не событие дня: LLM на разметке ставила −1 и −2
       { impact: -2, reason: 'электричества не хватает, возможны ограничения для фабрики' },
@@ -657,7 +674,7 @@ export const TOPICS: Topic[] = [
     variants: [
       { when: DOWN, impact: 2, reason: 'налоги и пошлины снижаются' },
       { when: EASIER, impact: 2, reason: 'налоги и пошлины снижаются' },
-      { when: DRAFT, impact: -2, reason: 'налоги и пошлины могут вырасти' },
+      { when: DRAFT, impact: -2, reason: 'налоги и пошлины могут вырасти', tag: 'draft' },
       { impact: -3, reason: 'налоги и пошлины увеличивают расходы' },
     ],
   },
@@ -711,7 +728,12 @@ export const TOPICS: Topic[] = [
       { when: DOWN, impact: 3, reason: 'платежи для недропользователей снижаются' },
       { when: EASIER, impact: 3, reason: 'платежи для недропользователей снижаются' },
       { when: any('прирост*', 'перечисл*', 'уплатил*'), impact: 0, reason: 'итоги по отрасли' },
-      { when: DRAFT, impact: -2, reason: 'платежи для недропользователей могут вырасти' },
+      {
+        when: DRAFT,
+        impact: -2,
+        reason: 'платежи для недропользователей могут вырасти',
+        tag: 'draft',
+      },
       { impact: -3, reason: 'меняются платежи для недропользователей' },
     ],
   },
@@ -733,7 +755,12 @@ export const TOPICS: Topic[] = [
     reach: 'country',
     variants: [
       { when: EASIER, impact: 2, reason: 'правила для недропользователей могут стать проще' },
-      { when: DRAFT, impact: -2, reason: 'правила для недропользователей могут измениться' },
+      {
+        when: DRAFT,
+        impact: -2,
+        reason: 'правила для недропользователей могут измениться',
+        tag: 'draft',
+      },
       { impact: -3, reason: 'меняются правила для недропользователей' },
     ],
   },
@@ -751,7 +778,7 @@ export const TOPICS: Topic[] = [
     departments: ['management', 'gr-pr', 'finance'],
     reach: 'country',
     variants: [
-      { when: COMPANY, impact: -5, reason: 'под вопросом наша лицензия на добычу' },
+      { when: COMPANY, impact: -5, reason: 'под вопросом наша лицензия на добычу', tag: 'own' },
       { impact: -4, reason: 'под вопросом право компаний на добычу' },
     ],
   },
@@ -923,6 +950,7 @@ export const TOPICS: Topic[] = [
         when: any(...OUR_NAMES, 'рудник*', 'горняк*', 'шахтер*', 'золотодобы*', 'горнодобы*'),
         impact: -4,
         reason: 'забастовка может остановить добычу',
+        tag: 'own',
       },
       { impact: -2, reason: 'забастовка нарушает поставки и работу подрядчиков' },
     ],
@@ -1037,6 +1065,7 @@ export const TOPICS: Topic[] = [
         when: COMPANY,
         impact: -3,
         reason: 'за вред природе рудник могут оштрафовать и остановить',
+        tag: 'own',
       },
       { impact: -2, reason: 'претензии по экологии могут предъявить и руднику' },
     ],
@@ -1067,7 +1096,12 @@ export const TOPICS: Topic[] = [
     departments: ['safety', 'mine', 'geotech'],
     reach: 'country',
     variants: [
-      { when: COMPANY, impact: -5, reason: 'авария на нашем руднике может остановить работу' },
+      {
+        when: COMPANY,
+        impact: -5,
+        reason: 'авария на нашем руднике может остановить работу',
+        tag: 'own',
+      },
       { impact: -3, reason: 'после аварии на руднике возможны проверки по всей отрасли' },
     ],
   },

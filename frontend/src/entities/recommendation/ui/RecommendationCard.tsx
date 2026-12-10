@@ -29,7 +29,7 @@ interface RecommendationCardProps {
   className?: string;
 }
 
-/** Совет модели: что сделать, почему, кому, кто предложил и насколько уверен. */
+/** Совет: что и как сделать, почему, кто отвечает и насколько система уверена в событии. */
 export function RecommendationCard({
   recommendation: r,
   departments,
@@ -50,7 +50,10 @@ export function RecommendationCard({
       </header>
 
       <h3 className="mt-6 text-h4 text-balance text-white">{r.title}</h3>
-      <p className="mt-3 line-clamp-4 text-body-sm text-gray-500">{r.rationale}</p>
+      <p className="mt-3 text-body-sm text-gray-300">{r.how}</p>
+
+      <span className="mt-5 text-caption text-gray-500">Почему</span>
+      <p className="mt-1 line-clamp-4 text-body-sm text-gray-500">{r.rationale}</p>
 
       {basis?.length ? (
         <div className="mt-5 flex flex-col gap-1">
@@ -70,7 +73,8 @@ export function RecommendationCard({
 
       <footer className="mt-auto pt-6">
         {departments.length ? (
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1.5 text-caption text-gray-500">Кто делает</span>
             {departments.map((name) => (
               <Tag key={name} variant="muted" className="px-2.5 py-1.5 text-caption">
                 {name}

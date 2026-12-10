@@ -110,6 +110,7 @@ function DrawerBody({ eventId, onClose }: { eventId: string; onClose: () => void
                           {RECOMMENDATION_KINDS[r.kind].label}
                         </span>
                         <p className="mt-1 text-body text-white">{r.title}</p>
+                        <p className="mt-1 text-body-sm text-gray-400">{r.how}</p>
                       </div>
                     ))}
                   </section>

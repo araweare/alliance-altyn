@@ -138,6 +138,7 @@ export function indicatorsView(s: State): ExternalIndicator[] {
 // --- advice ------------------------------------------------------------------
 
 const ADVICE_LIFE: Record<Recommendation['urgency'], number> = { now: DAY, today: 2 * DAY, week: 8 * DAY };
+const RULES_LIFE = 14 * DAY; // laws and agreements stay in force, there is more time to act on them
 const URGENCY = { now: 0, today: 1, week: 2 };
 
 export function recommendationsView(s: State, department?: string): Recommendation[] {
@@ -148,20 +149,20 @@ export function recommendationsView(s: State, department?: string): Recommendati
     const m = s.clusters.get(part.id)!;
     const g = aggregate(m), a = representative(m);
     if (g.endAt !== null || Math.abs(g.impact) < 1) continue;
-    const action = adviceFor({ title: a.title, text: textOf(s, a.id), impact: g.impact, event_type: g.event_type });
+    const action = adviceFor({ title: a.title, text: textOf(s, a.id), impact: g.impact, event_type: g.event_type, locality: g.locality });
     if (!action) continue;
     const last = m[m.length - 1].t;
-    if (last + ADVICE_LIFE[action.urgency] < s.until) continue;
+    const validUntil = last + (g.event_type === 'regulation' && action.urgency === 'week' ? RULES_LIFE : ADVICE_LIFE[action.urgency]);
+    if (validUntil < s.until) continue;
     const same = byTitle.get(action.title);
     if (same) {
       same.eventIds.push(eventId(part.id));
-      same.departments = [...new Set([...same.departments, ...g.departments.map(toSite)])];
       if (URGENCY[action.urgency] < URGENCY[same.urgency]) same.urgency = action.urgency;
       continue;
     }
     byTitle.set(action.title, {
-      id: `r${part.id}`, ...action, rationale: a.explanation, departments: g.departments.map(toSite), eventIds: [eventId(part.id)],
-      createdAt: iso(last), validUntil: iso(last + ADVICE_LIFE[action.urgency]), generatedBy: 'rules', confidence: round(g.confidence),
+      id: `r${part.id}`, ...action, rationale: a.explanation, eventIds: [eventId(part.id)],
+      createdAt: iso(last), validUntil: iso(validUntil), generatedBy: 'rules', confidence: round(g.confidence),
     });
   }
   return [...byTitle.values()]

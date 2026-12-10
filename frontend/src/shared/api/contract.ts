@@ -178,10 +178,13 @@ export interface Recommendation {
   id: string;
   /** Действие в повелительном наклонении: «Перенести отправку груза в Бишкек» */
   title: string;
+  /** Как именно это сделать, одним-двумя предложениями */
+  how: string;
   /** Почему: факты из событий */
   rationale: string;
   kind: RecommendationKind;
   urgency: RecommendationUrgency;
+  /** Кто это делает, главный исполнитель первым */
   departments: DepartmentId[];
   /** События, из которых совет следует */
   eventIds: string[];

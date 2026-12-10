@@ -28,6 +28,7 @@ export interface Finding {
   impact: number;
   reason: string;
   inTitle: boolean;
+  tag?: string;
 }
 
 function variantIn(topic: Topic, sentence: string) {
@@ -57,10 +58,11 @@ function findTopics(title: string, lead: string, place: Place): Finding[] {
     const variant = sentence && variantIn(topic, sentence);
     if (!variant) return [];
     const impact = adjustToPlace(variant.impact, topic, place);
-    if (inTitle) return [{ topic, impact, reason: variant.reason, inTitle }];
+    const { reason, tag } = variant;
+    if (inTitle) return [{ topic, impact, reason, inTitle, tag }];
     // Слабую тему, мелькнувшую в тексте, не берём: новость, скорее всего, о другом
     if (Math.abs(impact) < 2) return [];
-    return [{ topic, impact: impact - Math.sign(impact), reason: variant.reason, inTitle }];
+    return [{ topic, impact: impact - Math.sign(impact), reason, inTitle, tag }];
   });
 }
 
