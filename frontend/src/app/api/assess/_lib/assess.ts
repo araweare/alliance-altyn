@@ -23,6 +23,14 @@ const DEFAULT_MODELS = 'gemini-flash-lite-latest,gemini-flash-latest';
 const CATEGORIES: RiskCategory[] = ['economic', 'political', 'social', 'technological', 'natural'];
 const DEPARTMENT_IDS = new Set<string>(DEPARTMENTS.map((d) => d.id));
 
+/** Список через запятую из переменной окружения */
+function readList(value = '') {
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function clampInt(value: unknown, min: number, max: number, fallback: number) {
   const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : fallback;
   return Math.max(min, Math.min(max, n));
@@ -81,13 +89,10 @@ function toResult(raw: unknown, request: AssessRequest, model: string, now: numb
  */
 export async function assessNews(request: AssessRequest, now: number): Promise<AssessResult> {
   const rules = assessByRules(request, now);
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return { ...rules, fallback: 'not-configured' };
+  const apiKeys = readList(process.env.GEMINI_API_KEY);
+  if (!apiKeys.length) return { ...rules, fallback: 'not-configured' };
 
-  const models = (process.env.GEMINI_MODEL ?? DEFAULT_MODELS)
-    .split(',')
-    .map((m) => m.trim())
-    .filter(Boolean);
+  const models = readList(process.env.GEMINI_MODEL ?? DEFAULT_MODELS);
   const userText = [
     `Заголовок: ${request.title}`,
     request.source ? `Источник: ${request.source}` : null,
@@ -98,12 +103,20 @@ export async function assessNews(request: AssessRequest, now: number): Promise<A
 
   let quota = false;
   for (const model of models) {
-    try {
-      const llm = toResult(await callGemini(model, apiKey, userText), request, model, now);
-      return combine(rules, llm);
-    } catch (error) {
-      if (error instanceof GeminiError && error.kind === 'quota') quota = true;
-      console.warn(`[assess] ${model}: ${error instanceof Error ? error.message : String(error)}`);
+    for (const [index, apiKey] of apiKeys.entries()) {
+      try {
+        const llm = toResult(await callGemini(model, apiKey, userText), request, model, now);
+        return combine(rules, llm);
+      } catch (error) {
+        const kind = error instanceof GeminiError ? error.kind : 'failed';
+        if (kind === 'quota') quota = true;
+        // В журнал пишем номер ключа, а не сам ключ
+        console.warn(
+          `[assess] ${model}, ключ ${index + 1}: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        // Другой ключ поможет, только если дело в ключе. Перегрузка и таймаут общие для всех ключей
+        if (kind !== 'quota' && kind !== 'key') break;
+      }
     }
   }
   return { ...rules, fallback: quota ? 'quota' : 'unavailable' };

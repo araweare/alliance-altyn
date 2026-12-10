@@ -1,12 +1,17 @@
 import { RESPONSE_SCHEMA, SYSTEM_PROMPT } from './prompt';
 
-/** Ошибка вызова Gemini: quota — закончился бесплатный лимит, missing — нет такой модели */
+/**
+ * Ошибка вызова Gemini: quota — закончился лимит ключа, key — ключ не принят, missing — нет такой
+ * модели, failed — не ответила или ответила не по схеме
+ */
+type GeminiErrorKind = 'quota' | 'key' | 'missing' | 'failed';
+
 export class GeminiError extends Error {
-  constructor(
-    public readonly kind: 'quota' | 'missing' | 'failed',
-    message: string,
-  ) {
+  readonly kind: GeminiErrorKind;
+
+  constructor(kind: GeminiErrorKind, message: string) {
     super(message);
+    this.kind = kind;
   }
 }
 
@@ -46,7 +51,14 @@ export async function callGemini(model: string, apiKey: string, userText: string
 
   if (response.status === 429) throw new GeminiError('quota', 'Лимит Gemini исчерпан');
   if (response.status === 404) throw new GeminiError('missing', `Модели ${model} нет`);
-  if (!response.ok) throw new GeminiError('failed', `Gemini ответил ${response.status}`);
+  if (response.status === 401 || response.status === 403) {
+    throw new GeminiError('key', `Ключ не принят (${response.status})`);
+  }
+  if (!response.ok) {
+    // Неверный ключ приходит и как обычная ошибка запроса 400, отличаем по коду причины
+    const isKey = (await response.text().catch(() => '')).includes('API_KEY_INVALID');
+    throw new GeminiError(isKey ? 'key' : 'failed', `Gemini ответил ${response.status}`);
+  }
 
   const data = (await response.json()) as GeminiResponse;
   const text = (data.candidates?.[0]?.content?.parts ?? [])
