@@ -5,7 +5,7 @@ description: Как писать three.js-сцены на React Three Fiber и d
 
 # 3D-сцены: React Three Fiber + drei
 
-Стек: `three`, `@react-three/fiber` 9, `@react-three/drei` 10, `@react-three/postprocessing` 3. Пример: `frontend/src/widgets/gold-ingot/`.
+Стек: `three`, `@react-three/fiber` 9, `@react-three/drei` 10, `@react-three/postprocessing` 3. Пример: `frontend/src/widgets/event-feed/`.
 
 ## Подключение в Next.js
 

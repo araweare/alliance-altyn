@@ -7,7 +7,7 @@ import { localPoint } from '@visx/event';
 import { useParentSize } from '@visx/responsive';
 import { scaleLinear, scaleTime } from '@visx/scale';
 import { Area, Line, LinePath } from '@visx/shape';
-import { useId, useMemo, useState, type PointerEvent } from 'react';
+import { useId, useMemo, useState, type PointerEvent, type ReactNode } from 'react';
 
 import { eventQueries, type NewsEvent } from '@/entities/event';
 import {
@@ -58,8 +58,11 @@ const SERIES = [
   { id: 'negative', label: 'Риски, сумма минусов', color: BRAND_COLORS.avariya },
 ] as const;
 
-/** Индекс за период и две силы, которые его двигают: сумма плюсов и сумма минусов. */
-export function IndexChart() {
+/**
+ * Индекс за период и две силы, которые его двигают: сумма плюсов и сумма минусов.
+ * `lead` — главная цифра: на компьютере слева от подписи графика, на узком экране над ней.
+ */
+export function IndexChart({ lead }: { lead?: ReactNode }) {
   const period = useSelectedPeriod();
   const department = useSelectedDepartment();
   const { data: snapshot } = useQuery(indexQueries.snapshot({ period, department }));
@@ -71,38 +74,43 @@ export function IndexChart() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-start justify-between gap-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-h4 text-white">Индекс {PERIOD_LABELS[period].long}</h2>
-          <p className="text-body-sm text-gray-500">
-            Точки — события, которые сейчас сдвигают индекс сильнее всего. Нажмите, чтобы открыть.
-          </p>
-        </div>
-        {snapshot ? (
-          <div className="flex flex-col items-end gap-1">
-            <ScoreDelta value={change} className="text-number-3" />
-            <span className="text-caption whitespace-nowrap text-gray-500">
-              изменение {PERIOD_LABELS[period].long}
-            </span>
+      <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:gap-12">
+        {lead ? <div className="flex-none lg:w-80">{lead}</div> : null}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-6">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-h4 text-white">Индекс {PERIOD_LABELS[period].long}</h2>
+              <p className="text-body-sm text-gray-500">
+                Точки — самые сильные события, их можно открыть.
+              </p>
+            </div>
+            {snapshot ? (
+              <div className="flex flex-col items-end gap-1">
+                <ScoreDelta value={change} className="text-number-3" />
+                <span className="text-caption whitespace-nowrap text-gray-500">
+                  изменение {PERIOD_LABELS[period].long}
+                </span>
+              </div>
+            ) : null}
           </div>
-        ) : null}
+          {hasSides ? (
+            <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-body-sm text-gray-400">
+              {SERIES.map(({ id, label, color }) => (
+                <li key={id} className="flex items-center gap-2">
+                  <span
+                    aria-hidden
+                    className="h-0.5 w-4 rounded-pill"
+                    style={{ backgroundColor: color }}
+                  />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </div>
-      {hasSides ? (
-        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-body-sm text-gray-400">
-          {SERIES.map(({ id, label, color }) => (
-            <li key={id} className="flex items-center gap-2">
-              <span
-                aria-hidden
-                className="h-0.5 w-4 rounded-pill"
-                style={{ backgroundColor: color }}
-              />
-              {label}
-            </li>
-          ))}
-        </ul>
-      ) : null}
       {/* График занимает всю высоту ячейки, какой бы длинной ни была соседняя */}
-      <div className="relative mt-4 min-h-[340px] flex-1 *:absolute *:inset-0">
+      <div className="relative mt-4 min-h-[300px] flex-1 *:absolute *:inset-0 md:min-h-[370px]">
         {snapshot && events ? (
           <Chart
             history={snapshot.history}

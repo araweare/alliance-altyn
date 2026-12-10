@@ -1,6 +1,5 @@
 import { CriticalEvents } from '@/widgets/critical-events';
 import { DepartmentIndexes } from '@/widgets/department-index';
-import { GoldIngot } from '@/widgets/gold-ingot';
 import { IndexChart } from '@/widgets/index-chart';
 import { IndexDrivers } from '@/widgets/index-drivers';
 import { IndexHero } from '@/widgets/index-hero';
@@ -9,30 +8,19 @@ import { TodayAdvice } from '@/widgets/today-advice';
 import { CrossCell, CrossGrid } from '@/shared/ui';
 
 /**
- * Обзор: за минуту ответить на вопросы руководителя —
- * какая обстановка, что делать сегодня, почему индекс такой, кого это касается и что случилось.
+ * Обзор. Сначала только индекс: цифра и график.
+ * Ниже ответы на вопросы руководителя: что делать, почему индекс такой, кого это касается, что случилось.
  */
 export function OverviewView() {
   return (
     <CrossGrid tone="dark" minHeight="22rem">
-      <CrossCell span={4} className="@container">
-        {/* Слиток справа, если ячейке хватает ширины, иначе под цифрой */}
-        <div className="grid h-full gap-6 @xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
-          <IndexHero />
-          <div className="relative min-h-60 @xl:min-h-80">
-            <div className="absolute inset-0">
-              <GoldIngot />
-            </div>
-          </div>
-        </div>
+      <CrossCell span={6}>
+        <IndexChart lead={<IndexHero />} />
       </CrossCell>
-      <CrossCell span={2}>
+      <CrossCell span={3}>
         <TodayAdvice />
       </CrossCell>
-      <CrossCell span={4}>
-        <IndexChart />
-      </CrossCell>
-      <CrossCell span={2}>
+      <CrossCell span={3}>
         <IndexDrivers />
       </CrossCell>
       <CrossCell span={6}>

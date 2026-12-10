@@ -9,7 +9,7 @@ interface PeriodState {
 
 /** Период, за который смотрим индекс и события. Общий для всех разделов. */
 export const usePeriodStore = create<PeriodState>()((set) => ({
-  period: '7d',
+  period: '30d',
   setPeriod: (period) => set({ period }),
 }));
 

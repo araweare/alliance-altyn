@@ -25,7 +25,7 @@ frontend/src/
     _providers/         # QueryClient и прочие провайдеры
     _styles/            # globals.css (токены Tailwind), fonts.ts, файлы шрифтов
   views/                # экраны целиком (в чистом FSD это pages): overview, events, advice, indicators, sources, check
-  widgets/              # самостоятельные блоки: каркас, индекс, график, советы, лента, конвейер, 3D-слиток
+  widgets/              # самостоятельные блоки: каркас, индекс, график, советы, лента, конвейер
   features/             # действия пользователя: период, подразделение, открыть событие, «новость на вход»
   entities/             # бизнес-сущности: event, impact-index, indicator, recommendation, pipeline, department
   shared/               # без бизнес-логики: api (контракт, снимок данных, клиент), ui, lib, config
@@ -58,7 +58,7 @@ frontend/src/
 - Перед кодом читать `frontend/AGENTS.md` и нужный раздел в `frontend/node_modules/next/dist/docs/`.
 - В `next.config.ts` включены `cacheComponents` и `partialPrefetching`: `new Date()` и `Date.now()` в рендере дают ошибку пререндера. Время берём из данных (`snapshot.at`, `pipeline.at`), а не из часов в рендере.
 - Экран в `views` — серверный компонент, который раскладывает виджеты. `'use client'` ставим у виджета, которому нужны хуки, а не у всего экрана.
-- Тяжёлое и браузерное (three.js, WebGL) — через `next/dynamic` с `ssr: false` внутри клиентского компонента (пример: `src/widgets/gold-ingot/ui/GoldIngot.tsx`).
+- Тяжёлое и браузерное (three.js, WebGL) — через `next/dynamic` с `ssr: false` внутри клиентского компонента (пример: `src/widgets/event-feed/ui/EventCore.tsx`).
 - `page.tsx` и `layout.tsx` в `src/app` — тонкие: связывают URL с экраном, логику туда не писать.
 - После переноса маршрутов чистить `.next` (`rm -rf .next && npx next typegen`), иначе `tsc` ругается на старые типы маршрутов.
 
