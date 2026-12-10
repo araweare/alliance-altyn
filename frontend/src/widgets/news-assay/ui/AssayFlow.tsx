@@ -1,7 +1,6 @@
 import { ArrowRight } from 'lucide-react';
 
 import { DEPARTMENTS_BY_ID } from '@/entities/department';
-import { ScoreDelta } from '@/entities/impact-index';
 import type { AssessFlow } from '@/shared/api';
 import { cn, formatScore, plural } from '@/shared/lib';
 
@@ -36,7 +35,6 @@ export function AssayFlow({ flow }: { flow: AssessFlow }) {
   const departments = flow.departments.filter(
     (d) => formatScore(d.before) !== formatScore(d.after),
   );
-  const change = index.after - index.before;
   return (
     <section className="flex flex-col gap-5 rounded-lg bg-white/4 p-5">
       <div className="flex flex-col gap-3">
@@ -51,7 +49,6 @@ export function AssayFlow({ flow }: { flow: AssessFlow }) {
             <span className="sr-only">Стало </span>
             {formatScore(index.after)}
           </span>
-          {change ? <ScoreDelta value={change} className="text-h4" /> : null}
         </p>
         <p className="text-body-sm text-gray-300">
           {explain(flow)}
