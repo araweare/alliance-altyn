@@ -6,6 +6,7 @@ export { EventDetails } from './ui/EventDetails';
 export { EventRow } from './ui/EventRow';
 export { ImpactScore } from './ui/ImpactScore';
 export { RiskBars } from './ui/RiskBars';
+export { SourceLink } from './ui/SourceLink';
 export type {
   Assessment,
   AssessmentMethod,

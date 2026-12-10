@@ -23,7 +23,7 @@ export function Tag({ variant = 'ghost', className, ...rest }: TagProps) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-pill border border-transparent px-3 py-2 text-body-sm leading-none whitespace-nowrap',
+        'inline-flex items-center gap-1 rounded-pill border border-transparent px-3 py-2 text-body-sm leading-none whitespace-nowrap max-sm:leading-tight max-sm:whitespace-normal',
         VARIANT[variant],
         className,
       )}

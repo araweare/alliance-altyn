@@ -1,4 +1,4 @@
-import { Cpu, ExternalLink } from 'lucide-react';
+import { Cpu } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { ArticleRef, NewsEvent } from '@/shared/api';
@@ -9,6 +9,7 @@ import { METHOD_LABELS, SCOPE_LABELS } from '../lib/top-risk';
 import { TONE_LABELS } from '../model/risk-categories';
 import { ImpactScore } from './ImpactScore';
 import { RiskBars } from './RiskBars';
+import { SourceLink } from './SourceLink';
 
 interface EventDetailsProps {
   event: NewsEvent;
@@ -33,20 +34,13 @@ function Articles({ articles }: { articles: ArticleRef[] }) {
       <ul className="flex flex-col divide-y divide-white/8">
         {articles.slice(0, ARTICLES_SHOWN).map((article) => (
           <li key={`${article.publishedAt}-${article.title}`} className="flex flex-col gap-1 py-3">
-            {article.url ? (
-              <a
-                href={article.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-body-sm text-gray-300 hover:text-yellow"
-              >
-                {article.title}
-              </a>
-            ) : (
-              <span className="text-body-sm text-gray-300">{article.title}</span>
-            )}
-            <span className="text-caption text-gray-500">
-              {article.source}, {formatDay(article.publishedAt)}
+            <span className="text-body-sm text-gray-300">{article.title}</span>
+            <span className="flex flex-wrap gap-x-4 text-caption text-gray-500">
+              <SourceLink
+                source={{ name: article.source, url: article.url }}
+                className="-my-1 py-1"
+              />
+              {formatDay(article.publishedAt)}
             </span>
           </li>
         ))}
@@ -72,14 +66,7 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
         <h2 className="text-h3 text-balance text-white">{event.title}</h2>
         <p className="text-body text-gray-300">{event.text}</p>
         {event.source.url ? (
-          <a
-            href={event.source.url}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 self-start text-body-sm text-yellow hover:text-yellow-hover"
-          >
-            Открыть новость <ExternalLink aria-hidden className="size-3.5" />
-          </a>
+          <SourceLink source={event.source} className="self-start text-body" />
         ) : null}
       </header>
 
