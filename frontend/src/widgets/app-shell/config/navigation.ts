@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   Newspaper,
+  Presentation,
   Workflow,
   type LucideIcon,
 } from 'lucide-react';
@@ -72,6 +73,14 @@ export const NAVIGATION: NavItem[] = [
     label: 'Источники',
     description: 'Откуда берутся данные и как система их оценивает',
     icon: Workflow,
+    secondary: true,
+    filters: [],
+  },
+  {
+    href: ROUTES.presentation,
+    label: 'Презентация',
+    description: 'Слайды защиты: показ на весь экран, листать стрелками или кликером',
+    icon: Presentation,
     secondary: true,
     filters: [],
   },

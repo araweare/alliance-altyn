@@ -6,4 +6,5 @@ export const ROUTES = {
   indicators: '/indicators',
   sources: '/sources',
   check: '/check',
+  presentation: '/presentation',
 } as const;
