@@ -1,0 +1,12 @@
+{
+  "name": "alliance-altyn",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm ci --prefix dataset-builder --omit=dev && npm ci --prefix pipeline --omit=dev && npm ci --prefix frontend && npm run build --prefix frontend",
+    "start": "node start.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

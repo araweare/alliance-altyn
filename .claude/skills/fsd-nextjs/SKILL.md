@@ -1,6 +1,6 @@
 ---
 name: fsd-nextjs
-description: Правила Feature-Sliced Design, адаптированного под Next.js App Router, для фронта в frontend/. Использовать, когда добавляешь экран, маршрут, виджет, фичу, сущность, компонент, моки или API-клиент, и когда решаешь, в какую папку положить код.
+description: Правила Feature-Sliced Design, адаптированного под Next.js App Router, для фронта в frontend/. Использовать, когда добавляешь экран, маршрут, виджет, фичу, сущность, компонент, снимок данных или API-клиент, и когда решаешь, в какую папку положить код.
 ---
 
 # FSD для Next.js в этом проекте
@@ -28,7 +28,7 @@ frontend/src/
   widgets/              # самостоятельные блоки: каркас, индекс, график, советы, лента, конвейер, 3D-слиток
   features/             # действия пользователя: период, подразделение, открыть событие, «новость на вход»
   entities/             # бизнес-сущности: event, impact-index, indicator, recommendation, pipeline, department
-  shared/               # без бизнес-логики: api (контракт, моки, клиент), ui, lib, config
+  shared/               # без бизнес-логики: api (контракт, снимок данных, клиент), ui, lib, config
 ```
 
 Импорт только сверху вниз: `app → views → widgets → features → entities → shared`. Слайсы одного слоя друг друга не импортируют, внутри своего слайса пути относительные.
@@ -45,11 +45,11 @@ frontend/src/
 
 `ui/` (компоненты), `model/` (сторы zustand, словари, расчёты), `api/` (query options для TanStack Query), `lib/` (хелперы слайса), `config/`. Не называть сегменты по типу файла (`components`, `hooks`, `types`, `providers`): steiger ругается (`fsd/segments-by-purpose`). В `src/app` это не действует: там приватные папки Next.
 
-## Данные: контракт, моки, бэкенд
+## Данные: контракт, снимок, бэкенд
 
 - **Контракт** — `shared/api/contract.ts`: все типы ответов бэкенда (`NewsEvent`, `ImpactIndexSnapshot`, `Recommendation`, `PipelineStatus`…), интерфейс `ApiClient` и `ENDPOINTS`. Это единственный файл, который нужен бэкенду. Сущности реэкспортируют отсюда свои типы.
-- **Моки** — `shared/api/mock/`: тот же `ApiClient`, даты считаются от «сейчас». В интерфейсе при моках показываем бейдж «Демо-данные» (`detectApiSource`).
-- **Клиент** — `api` из `@/shared/api`: бэкенд, если `GET /api/health` ответил `OK`, иначе моки. Компоненты про источник не знают.
+- **Снимок** — `shared/api/snapshot/`: тот же `ApiClient` на настоящих данных из `data.json` (пишет `pipeline/src/export.ts`, руками не править). В интерфейсе показываем бейдж «Снимок данных» (`detectApiSource`).
+- **Клиент** — `api` из `@/shared/api`: бэкенд, если `GET /api/health` ответил `OK`, иначе снимок. Компоненты про источник не знают.
 - **Чтение** — query options в `entities/<slice>/api/` (`eventQueries.list(query)`, `indexQueries.snapshot(period)`), в компоненте `useQuery(...)`.
 - **Состояние UI**, общее для нескольких виджетов (период), — zustand-стор в `model/` фичи. Локальное — `useState`.
 
@@ -70,7 +70,7 @@ frontend/src/
 | Блок экрана: индекс, советы, график, лента, 3D-сцена | `src/widgets/<name>/` |
 | Переключатель периода, фильтр, раскрытие события, форма «новость на вход» | `src/features/<name>/` |
 | Словари, query options и простой UI сущности (карточка совета, шкала индекса) | `src/entities/<name>/` |
-| Новый тип ответа или эндпоинт | `src/shared/api/contract.ts`, затем мок в `shared/api/mock/` и метод в `http-api.ts` |
+| Новый тип ответа или эндпоинт | `src/shared/api/contract.ts`, затем метод в `http-api.ts` и `snapshot/api.ts`, ответ в `pipeline/src/view.ts` и `server.ts` |
 | Кнопка, тег, бейдж, табы, геосетка из дизайн-системы | `src/shared/ui/<component>/` |
 | Форматирование чисел и дат («−1,8», «5 минут назад») | `src/shared/lib/format.ts` |
 
