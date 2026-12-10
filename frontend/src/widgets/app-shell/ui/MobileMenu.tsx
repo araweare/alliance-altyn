@@ -91,7 +91,7 @@ export function MobileMenu() {
                         <X className="size-6" />
                       </button>
                     </div>
-                    <div className="flex-1 overflow-y-auto px-3 pt-4">
+                    <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
                       <NavList onNavigate={() => setOpen(false)} />
                     </div>
                     <DataStatus className="border-t border-white/10 px-5 py-5" />

@@ -22,6 +22,8 @@ export interface NavItem {
   description: string;
   icon: LucideIcon;
   counter?: NavCounter;
+  /** Вспомогательный раздел: стоит внизу меню, отдельно от главных */
+  secondary?: boolean;
   filters: NavFilter[];
 }
 
@@ -34,9 +36,16 @@ export const NAVIGATION: NavItem[] = [
     filters: ['department', 'period'],
   },
   {
+    href: ROUTES.check,
+    label: 'Проверить новость',
+    description: 'Текст, ссылка или файл на входе, влияние на компанию на выходе',
+    icon: FileSearch,
+    filters: [],
+  },
+  {
     href: ROUTES.events,
     label: 'События',
-    description: 'Все оценённые новости: сначала самые сильные по влиянию',
+    description: 'Журнал новостей по дням: что случилось и что это значит для рудника',
     icon: Newspaper,
     counter: 'critical-events',
     filters: ['department', 'period'],
@@ -47,6 +56,7 @@ export const NAVIGATION: NavItem[] = [
     description: 'Что система предлагает сделать и на каких событиях это основано',
     icon: Lightbulb,
     counter: 'urgent-advice',
+    secondary: true,
     filters: ['department'],
   },
   {
@@ -54,6 +64,7 @@ export const NAVIGATION: NavItem[] = [
     label: 'Показатели',
     description: 'Золото, курс, дизель и свежий снег на перевалах',
     icon: Activity,
+    secondary: true,
     filters: ['department'],
   },
   {
@@ -61,13 +72,7 @@ export const NAVIGATION: NavItem[] = [
     label: 'Источники',
     description: 'Откуда берутся данные и как система их оценивает',
     icon: Workflow,
-    filters: [],
-  },
-  {
-    href: ROUTES.check,
-    label: 'Проверить новость',
-    description: 'Текст, ссылка или файл на входе, влияние на компанию на выходе',
-    icon: FileSearch,
+    secondary: true,
     filters: [],
   },
 ];

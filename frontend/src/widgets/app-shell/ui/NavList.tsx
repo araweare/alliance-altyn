@@ -31,15 +31,15 @@ function useCounters(): Record<NavCounter, number | undefined> {
   };
 }
 
-/** Разделы сайта со счётчиками того, что требует внимания. Общий для меню слева и мобильного меню. */
+/** Разделы сайта: главные сверху, вспомогательные внизу. Счётчик — что требует внимания. Общий для меню слева и мобильного меню. */
 export function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const active = findNavItem(pathname);
   const counters = useCounters();
 
   return (
-    <nav aria-label="Разделы" className="flex flex-col gap-1">
-      {NAVIGATION.map((item) => {
+    <nav aria-label="Разделы" className="flex min-h-full flex-col gap-1">
+      {NAVIGATION.map((item, i) => {
         const selected = item === active;
         const count = item.counter ? counters[item.counter] : undefined;
         const Icon = item.icon;
@@ -51,7 +51,9 @@ export function NavList({ onNavigate }: { onNavigate?: () => void }) {
             aria-current={selected ? 'page' : undefined}
             className={cn(
               'group relative flex h-12 items-center gap-3 rounded-md px-3 text-body transition-colors duration-150 lg:h-11 lg:text-body-sm',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange',
+              'flex-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange',
+              // Первый вспомогательный раздел уводит свою группу вниз меню
+              item.secondary && !NAVIGATION[i - 1]?.secondary && 'mt-auto',
               selected
                 ? 'bg-white/8 text-white'
                 : 'text-gray-400 hover:bg-white/5 hover:text-white',

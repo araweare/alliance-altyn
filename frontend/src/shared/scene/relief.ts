@@ -18,7 +18,7 @@ function heightAt(x: number, z: number) {
  * Облако точек: освещённость склона посчитана заранее, порог решает, видна ли точка.
  * coarse — реже, для телефона.
  */
-export function createGround(coarse: boolean) {
+export function createRelief(coarse: boolean) {
   const step = coarse ? GROUND.coarseStep : GROUND.step;
   const position: number[] = [];
   const light: number[] = [];
@@ -56,7 +56,7 @@ export function createGround(coarse: boolean) {
 /** Сколько слитков умеет подсветить земля */
 export const MAX_SPOTS = 24;
 
-export const GROUND_VERTEX = /* glsl */ `
+export const RELIEF_VERTEX = /* glsl */ `
 attribute float aLight, aThreshold;
 uniform float uTime, uPixel, uRipple, uDistance, uAppear, uLeft;
 uniform vec2 uOrigin;

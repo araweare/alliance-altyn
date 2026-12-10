@@ -3,110 +3,30 @@
 import { Html } from '@react-three/drei';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import {
-  Color,
-  MathUtils,
-  Vector2,
-  Vector3,
-  Vector4,
-  type BufferGeometry,
-  type Group,
-  type PerspectiveCamera,
-  type ShaderMaterial,
-} from 'three';
+import { Color, Vector3, type BufferGeometry, type Group, type ShaderMaterial } from 'three';
 
 import { BRAND_COLORS } from '@/shared/config';
-import { BAR, BAR_FRAGMENT, BAR_VERTEX, createBarGeometry, POINT_FRAGMENT } from '@/shared/scene';
+import {
+  approach,
+  BAR,
+  BAR_FRAGMENT,
+  BAR_VERTEX,
+  CAMERA_FOV,
+  CameraRig,
+  createBarGeometry,
+  createSpots,
+  goldPalette,
+  Relief,
+  type Ripple,
+  type SpotsHandle,
+} from '@/shared/scene';
 
-import { createGround, GROUND_VERTEX, MAX_SPOTS } from '../lib/ground';
 import { placeBars, type AdviceBar, type BarPlace } from '../lib/place-bars';
 
-const CAMERA = { fov: 26, targetY: 1.2, pitch: 0.2 } as const;
 /** Сколько единиц сцены должно помещаться по высоте, чтобы влез самый высокий слиток */
 const MIN_HEIGHT = 4.4;
 /** Секунд между появлением соседних слитков */
 const STAGGER = 0.07;
-
-type SpotsHandle = RefObject<Vector4[]>;
-interface Ripple {
-  x: number;
-  z: number;
-  /** Секунд с начала волны; до нуля волны ещё нет */
-  time: number;
-}
-
-const palette = () => ({
-  uYellow: { value: new Color(BRAND_COLORS.yellow) },
-  uOrange: { value: new Color(BRAND_COLORS.orange) },
-  uSoft: { value: new Color(BRAND_COLORS.yellowSoft) },
-});
-
-/** Плавно, без пружин: скорость задаёт lambda; без анимации сразу в конечное положение. */
-const approach = (from: number, to: number, lambda: number, delta: number, animated: boolean) =>
-  animated ? MathUtils.damp(from, to, lambda, delta) : to;
-
-function Ground({
-  spotsRef,
-  rippleRef,
-  distanceRef,
-  inset,
-  animated,
-}: {
-  spotsRef: SpotsHandle;
-  rippleRef: RefObject<Ripple>;
-  distanceRef: RefObject<number>;
-  inset: number;
-  animated: boolean;
-}) {
-  const material = useRef<ShaderMaterial>(null);
-  const coarse = !inset;
-  const geometry = useMemo(() => createGround(coarse), [coarse]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-
-  const args = useMemo(
-    () => ({
-      vertexShader: GROUND_VERTEX,
-      fragmentShader: POINT_FRAGMENT,
-      uniforms: {
-        ...palette(),
-        uRisk: { value: new Color(BRAND_COLORS.avariya) },
-        uChance: { value: new Color(BRAND_COLORS.norma) },
-        uTime: { value: 0 },
-        uPixel: { value: 1 },
-        uAppear: { value: 0 },
-        uDistance: { value: 12 },
-        uLeft: { value: -2 },
-        uRipple: { value: -1 },
-        uOrigin: { value: new Vector2() },
-        uSpots: { value: Array.from({ length: MAX_SPOTS }, () => new Vector4()) },
-      },
-    }),
-    [],
-  );
-
-  useFrame((state, frame) => {
-    const uniforms = material.current?.uniforms;
-    if (!uniforms) return;
-    const delta = Math.min(frame, 0.1);
-    if (animated) {
-      uniforms.uTime!.value += delta;
-      rippleRef.current.time += delta;
-    }
-    uniforms.uAppear!.value = approach(uniforms.uAppear!.value, 0.6, 1.5, delta, animated);
-    uniforms.uPixel!.value = state.viewport.dpr;
-    uniforms.uDistance!.value = distanceRef.current;
-    uniforms.uLeft!.value = inset ? (2 * inset) / state.size.width - 1 : -2;
-    uniforms.uRipple!.value = animated ? rippleRef.current.time : -1;
-    (uniforms.uOrigin!.value as Vector2).set(rippleRef.current.x, rippleRef.current.z);
-    (uniforms.uSpots!.value as Vector4[]).forEach((spot, i) => spot.copy(spotsRef.current[i]!));
-  });
-
-  return (
-    <points geometry={geometry} frustumCulled={false}>
-      <shaderMaterial ref={material} args={[args]} />
-    </points>
-  );
-}
 
 interface BarProps {
   bar: AdviceBar;
@@ -141,7 +61,7 @@ function Bar({ bar, place, index, geometry, selected, animated, spotsRef, onSele
       vertexShader: BAR_VERTEX,
       fragmentShader: BAR_FRAGMENT,
       uniforms: {
-        ...palette(),
+        ...goldPalette(),
         uRed: { value: new Color(BRAND_COLORS.avariya) },
         uTime: { value: 0 },
         uSolid: { value: 0 },
@@ -252,45 +172,6 @@ function Bar({ bar, place, index, geometry, selected, animated, spotsRef, onSele
   );
 }
 
-/** Камера держит в кадре весь ряд и оставляет слева место под текст. */
-function CameraRig({
-  width,
-  inset,
-  distanceRef,
-  animated,
-}: {
-  width: number;
-  inset: number;
-  distanceRef: RefObject<number>;
-  animated: boolean;
-}) {
-  const ready = useRef(false);
-  useFrame((state, frame) => {
-    const camera = state.camera as PerspectiveCamera;
-    const { width: w, height: h } = state.size;
-    const free = Math.max(0.2, 1 - inset / w);
-    const visible = Math.max(MIN_HEIGHT, (width + 0.9) / ((w / h) * free));
-    const target = visible / (2 * Math.tan(MathUtils.degToRad(CAMERA.fov / 2)));
-    distanceRef.current = approach(
-      distanceRef.current,
-      target,
-      3,
-      Math.min(frame, 0.1),
-      animated && ready.current,
-    );
-    ready.current = true;
-
-    // Лёгкий сдвиг за курсором даёт объём
-    const x = animated ? state.pointer.x * 0.5 : 0;
-    camera.position.x = approach(camera.position.x, x, 2, Math.min(frame, 0.1), animated);
-    camera.position.y = CAMERA.targetY + Math.sin(CAMERA.pitch) * distanceRef.current;
-    camera.position.z = Math.cos(CAMERA.pitch) * distanceRef.current;
-    camera.lookAt(0, CAMERA.targetY, 0);
-    camera.setViewOffset(w, h, -inset / 2, 0, w, h);
-  });
-  return null;
-}
-
 interface AdviceSceneProps {
   bars: AdviceBar[];
   selectedId: string | undefined;
@@ -311,7 +192,7 @@ export function AdviceScene({
   animated,
   active,
 }: AdviceSceneProps) {
-  const spotsRef = useRef(Array.from({ length: MAX_SPOTS }, () => new Vector4()));
+  const spotsRef = useRef(createSpots());
   const rippleRef = useRef<Ripple>({ x: 0, z: 0, time: -1 });
   const distanceRef = useRef(12);
   const { places, width } = useMemo(() => placeBars(bars), [bars]);
@@ -320,13 +201,19 @@ export function AdviceScene({
     <Canvas
       dpr={[1, 2]}
       flat
-      camera={{ position: [0, 3, 12], fov: CAMERA.fov, near: 0.5, far: 80 }}
+      camera={{ position: [0, 3, 12], fov: CAMERA_FOV, near: 0.5, far: 80 }}
       gl={{ alpha: true, antialias: true }}
       frameloop={!active ? 'never' : animated ? 'always' : 'demand'}
       style={{ touchAction: 'pan-y' }}
     >
-      <CameraRig width={width} inset={inset} distanceRef={distanceRef} animated={animated} />
-      <Ground
+      <CameraRig
+        width={width}
+        minHeight={MIN_HEIGHT}
+        inset={inset}
+        distanceRef={distanceRef}
+        animated={animated}
+      />
+      <Relief
         spotsRef={spotsRef}
         rippleRef={rippleRef}
         distanceRef={distanceRef}

@@ -31,7 +31,7 @@ export function CriticalEvents({ limit = 5 }: { limit?: number }) {
         {data
           ? relevant
               .slice(0, limit)
-              .map((event) => <EventRow key={event.id} event={event} onOpen={openEvent} compact />)
+              .map((event) => <EventRow key={event.id} event={event} onOpen={openEvent} />)
           : Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="mx-3 my-3 h-12" />)}
       </div>
       <Link

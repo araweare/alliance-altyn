@@ -4,7 +4,7 @@ export { RISK_CATEGORIES, RISK_LEVEL_HINTS, TONE_LABELS } from './model/risk-cat
 export type { RiskCategoryInfo } from './model/risk-categories';
 export { EventDetails } from './ui/EventDetails';
 export { EventRow } from './ui/EventRow';
-export { ImpactScore } from './ui/ImpactScore';
+export { ImpactMark, ImpactScale } from './ui/ImpactScale';
 export { RiskBars } from './ui/RiskBars';
 export { SourceLink } from './ui/SourceLink';
 export type {
@@ -13,7 +13,6 @@ export type {
   EventGeo,
   EventScope,
   EventSource,
-  ImpactScore as ImpactScoreValue,
   NewsEvent,
   RiskCategory,
   RiskLevel,

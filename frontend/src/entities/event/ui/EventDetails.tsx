@@ -6,8 +6,7 @@ import { formatAgo, formatDay, formatPercent, formatTime, plural } from '@/share
 import { Tag } from '@/shared/ui';
 
 import { METHOD_LABELS, SCOPE_LABELS } from '../lib/top-risk';
-import { TONE_LABELS } from '../model/risk-categories';
-import { ImpactScore } from './ImpactScore';
+import { ImpactScale } from './ImpactScale';
 import { RiskBars } from './RiskBars';
 import { SourceLink } from './SourceLink';
 
@@ -70,14 +69,9 @@ export function EventDetails({ event, departments, footer }: EventDetailsProps) 
         ) : null}
       </header>
 
-      <section className="flex flex-col gap-4 rounded-lg bg-white/4 p-5 sm:flex-row sm:gap-5">
-        <ImpactScore value={event.impact} size="lg" />
-        <div className="flex flex-col gap-2">
-          <span className="text-caption text-gray-500">
-            Влияние на компанию · тональность {TONE_LABELS[event.tone].toLowerCase()}
-          </span>
-          <p className="text-body text-white">{event.explanation}</p>
-        </div>
+      <section className="flex flex-col gap-4 border-y border-white/10 py-6">
+        <ImpactScale value={event.impact} />
+        <p className="text-body text-gray-300">{event.explanation}</p>
       </section>
 
       <section className="flex flex-col gap-4">

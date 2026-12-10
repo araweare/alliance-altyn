@@ -15,10 +15,10 @@ export function Sidebar() {
       >
         <Logo variant="color-white" height={36} />
       </Link>
-      <div className="px-3 pt-4">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
         <NavList />
       </div>
-      <DataStatus className="mt-auto border-t border-white/10 px-6 py-5" />
+      <DataStatus className="border-t border-white/10 px-6 py-5" />
     </aside>
   );
 }
